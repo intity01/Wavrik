@@ -53,6 +53,18 @@ def initialize(window, dependencies: WindowDependencies) -> None:
     window._refresh_theme()
     window._setup_clipboard()
     window._schedule_update_check()
+    _start_local_api(window)
+
+
+def _start_local_api(window) -> None:
+    window._localApi = None
+    if not window._cfg.get("localApiEnabled", False):
+        return
+    from src.ui.local_api_controller import LocalApiController
+
+    controller = LocalApiController(window.pageWorkspace, window._cfg, window._log, window)
+    if controller.start():
+        window._localApi = controller
 
 
 def _set_icon(window) -> None:

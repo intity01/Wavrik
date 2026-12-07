@@ -95,3 +95,16 @@ class WorkspaceInteractionMixin:
         self._downloadPool.clear()
         self._metaPool.waitForDone(2000)
         self._downloadPool.waitForDone(2000)
+
+    def addApiUrls(self, urls: list[str], preset_key: str) -> list[tuple[str, str]]:
+        """Queue local-API URLs to start once metadata is ready; return (url, reason) for skipped ones."""
+        rejected: list[tuple[str, str]] = []
+        for raw in urls:
+            url = normalizeUrl(raw)
+            if not url or url in self._cards:
+                rejected.append((url or raw, "already_in_queue" if url else "invalid_url"))
+                continue
+            self._autoStartUrls.add(url)
+            self._createCard(url, preset_key)
+        self._updateEmptyState()
+        return rejected

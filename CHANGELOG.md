@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- **Local API (ปิดไว้เป็นค่าเริ่มต้น)**: ให้สคริปต์หรือ n8n ส่ง URL เข้าคิวดาวน์โหลดผ่าน `POST /jobs` และดูสถานะผ่าน `GET /jobs/{id}` บน `127.0.0.1` ต้องแนบ token ทุกครั้ง มี watch folder (`inbox/*.urls.txt`) เป็นทางสำรอง ดู `docs/LOCAL_API.md`
+
 ## [2.3.0] - 2026-11-20
 
 ### Added
