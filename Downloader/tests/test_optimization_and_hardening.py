@@ -48,6 +48,9 @@ def test_enhanced_anti_throttling_player_clients():
     assert "web_embedded" in clients
     assert "mweb" in clients
     assert "android" in clients
+    # yt-dlp 2026.12.06 fails on YouTube with player_skip (configs or webpage):
+    # "cannot access local variable 'new_player_ytcfg'".
+    assert "player_skip" not in yt_args
 
 
 def test_target_path_traversal_hardening(tmp_path: Path):
