@@ -50,6 +50,8 @@ DEFAULT_SETTINGS = {
     "cobaltApiKey": "",
     "turboDownloadEnabled": True,
     "turboThreadCount": 4,
+    "localApiEnabled": False,
+    "localApiPort": 47821,
 }
 _LANGUAGES = {"th", "en"}
 _THEMES = {"light", "dark"}
@@ -97,7 +99,7 @@ class Config:
         settings["maxConcurrentDownloads"] = _bounded_int(settings.get("maxConcurrentDownloads"), 2, 1, 5)
         for key in (
             "clipboardMonitoring", "minimizeToTray", "firstRun", "checkUpdatesOnStartup",
-            "downloadThumbnail", "rateLimitProtection", "cobaltEnabled", "turboDownloadEnabled",
+            "downloadThumbnail", "rateLimitProtection", "cobaltEnabled", "turboDownloadEnabled", "localApiEnabled",
         ):
             settings[key] = _valid_bool(settings.get(key), DEFAULT_SETTINGS[key])
         settings["cookieFile"] = _clean_path(settings.get("cookieFile"), DEFAULT_SETTINGS["cookieFile"])
@@ -106,6 +108,7 @@ class Config:
         settings["sleepInterval"] = _bounded_int(settings.get("sleepInterval"), 1, 1, 10)
         settings["maxSleepInterval"] = _bounded_int(settings.get("maxSleepInterval"), 10, 10, 120)
         settings["turboThreadCount"] = _bounded_int(settings.get("turboThreadCount"), 4, 1, 8)
+        settings["localApiPort"] = _bounded_int(settings.get("localApiPort"), 47821, 1024, 65535)
         return settings
 
     def _recover_unreadable_file(self) -> None:

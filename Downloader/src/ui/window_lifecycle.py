@@ -11,6 +11,11 @@ class WindowLifecycleMixin:
             return
         self._cleaned_up = True
         try:
+            if getattr(self, "_localApi", None):
+                self._localApi.stop()
+        except Exception:
+            pass
+        try:
             if hasattr(self, "pageWorkspace"):
                 fn = getattr(self.pageWorkspace, "_cleanup", None) or getattr(self.pageWorkspace, "cleanup", None)
                 if callable(fn):
