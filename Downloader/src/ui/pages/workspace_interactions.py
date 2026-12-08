@@ -108,3 +108,19 @@ class WorkspaceInteractionMixin:
             self._createCard(url, preset_key)
         self._updateEmptyState()
         return rejected
+
+    def _onMetaReady(self, url: str, metadata: dict) -> None:
+        card = self._cards.get(url)
+        if card:
+            card.setMeta(url, metadata)
+        self._metaWorkers.pop(url, None)
+
+    def _onThumbnailReady(self, url: str, pixmap) -> None:
+        card = self._cards.get(url)
+        if card:
+            card.setThumbnail(pixmap)
+
+    def _onProgress(self, url: str, percent: float, speed: str, eta: str) -> None:
+        card = self._cards.get(url)
+        if card:
+            card.updateProgress(percent, speed, eta)

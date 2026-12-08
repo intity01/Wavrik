@@ -98,17 +98,6 @@ class WorkspaceInterface(WorkspaceInteractionMixin, QWidget):
                 card.setActionEnabled(False)
         self._updateEmptyState()
 
-    def _onMetaReady(self, url: str, metadata: dict) -> None:
-        card = self._cards.get(url)
-        if card:
-            card.setMeta(url, metadata)
-        self._metaWorkers.pop(url, None)
-
-    def _onThumbnailReady(self, url: str, pixmap) -> None:
-        card = self._cards.get(url)
-        if card:
-            card.setThumbnail(pixmap)
-
     def _onStatus(self, url: str, state: str, message: str) -> None:
         if state in {"fetching", "ready"} and url in self._downloadWorkers:
             return
@@ -120,11 +109,6 @@ class WorkspaceInterface(WorkspaceInteractionMixin, QWidget):
                 card.beginDownload()
         self.itemStateChanged.emit(url, state, message, "")
         self._updateEmptyState()
-
-    def _onProgress(self, url: str, percent: float, speed: str, eta: str) -> None:
-        card = self._cards.get(url)
-        if card:
-            card.updateProgress(percent, speed, eta)
 
     def _onError(self, url: str, message: str) -> None:
         card = self._cards.get(url)
