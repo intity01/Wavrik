@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **YouTube**: ดาวน์โหลดจาก YouTube ได้อีกครั้ง ก่อนหน้านี้ yt-dlp 2026.12.06 ล้มเหลวทุกคลิปเพราะ option `player_skip`
+
 ## [2.3.0] - 2026-11-20
 
 ### Added
