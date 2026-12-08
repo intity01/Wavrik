@@ -101,4 +101,8 @@ STRINGS_EN: dict[str, str] = {
     "set.download_dialog_title": "Download update package",
     "set.download_dialog_msg": "The package will be downloaded from GitHub and checked against its SHA-256 digest. The app will not run the installer automatically.",
     "set.download_dialog_btn": "Download package",
+    "set.cookie_heading": "Sign-in Cookies (optional)",
+    "set.cookie_hint": "Only needed when a site asks you to sign in (age-restricted or members-only videos, or \"confirm you're not a bot\"). Wavrik reads cookies on this computer and never asks for your password. Cookies give access to your account, so prefer a secondary account for bulk downloads. Firefox works best; Chrome and Edge must be closed first and may still be unreadable on Windows, in which case use a cookies.txt file.",
+    "set.cookie_source": "Use cookies from", "set.cookie_file": "Cookie file", "set.cookie_choose": "Choose cookies.txt…", "set.cookie_no_file": "No file chosen, so no cookies are used.",
+    "set.cookie_src_off": "Off (no sign-in)", "set.cookie_src_firefox": "Firefox", "set.cookie_src_chrome": "Google Chrome", "set.cookie_src_edge": "Microsoft Edge", "set.cookie_src_brave": "Brave", "set.cookie_src_file": "cookies.txt file",
 }

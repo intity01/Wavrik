@@ -16,6 +16,8 @@ def percent(data: dict) -> float:
 def friendly_error(message: str) -> str:
     """Convert technical error messages to user-friendly ones."""
     lower = message.lower()
+    if "cookie" in lower and any(t in lower for t in ("could not", "failed", "decrypt", "database", "copy")):
+        return "Could not read sign-in cookies from the browser. Close the browser and try again, or use a cookies.txt file."
     if "drm" in lower or "protected content" in lower:
         return "This item is DRM-protected and cannot be downloaded."
     if "unsupported url" in lower:

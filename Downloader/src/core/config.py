@@ -37,7 +37,7 @@ DEFAULT_SETTINGS = {
     "maxConcurrentDownloads": 2,
     "firstRun": True,
     "checkUpdatesOnStartup": False,
-    "cookieFile": "",
+    "cookieFile": "", "cookieSource": "",
     "renamePattern": "{title}",
     "downloadThumbnail": False,
     "thumbnailFormat": "jpg",

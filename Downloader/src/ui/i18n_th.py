@@ -102,4 +102,8 @@ STRINGS_TH: dict[str, str] = {
     "set.download_dialog_title": "ดาวน์โหลดแพ็กเกจการอัปเดต",
     "set.download_dialog_msg": "แพ็กเกจจะถูกดาวน์โหลดจาก GitHub และตรวจสอบความถูกต้อง SHA-256 โปรแกรมจะไม่เปิดตัวติดตั้งอัตโนมัติ",
     "set.download_dialog_btn": "ดาวน์โหลดแพ็กเกจ",
+    "set.cookie_heading": "คุกกี้สำหรับล็อกอิน (ไม่บังคับ)",
+    "set.cookie_hint": "ใช้เฉพาะเมื่อเว็บขอให้ล็อกอิน เช่น คลิปจำกัดอายุ คลิปสมาชิก หรือขึ้นข้อความยืนยันว่าไม่ใช่บอท Wavrik อ่านคุกกี้ในเครื่องนี้และไม่ถามรหัสผ่าน คุกกี้เข้าถึงบัญชีของคุณได้ ถ้าโหลดจำนวนมากควรใช้บัญชีรอง Firefox ใช้ได้ดีที่สุด ส่วน Chrome และ Edge ต้องปิดเบราว์เซอร์ก่อน และบน Windows อาจยังอ่านไม่ได้ ถ้าอ่านไม่ได้ให้ใช้ไฟล์ cookies.txt แทน",
+    "set.cookie_source": "ใช้คุกกี้จาก", "set.cookie_file": "ไฟล์คุกกี้", "set.cookie_choose": "เลือกไฟล์ cookies.txt…", "set.cookie_no_file": "ยังไม่ได้เลือกไฟล์ จึงยังไม่ใช้คุกกี้",
+    "set.cookie_src_off": "ปิด (ไม่ล็อกอิน)", "set.cookie_src_firefox": "Firefox", "set.cookie_src_chrome": "Google Chrome", "set.cookie_src_edge": "Microsoft Edge", "set.cookie_src_brave": "Brave", "set.cookie_src_file": "ไฟล์ cookies.txt",
 }

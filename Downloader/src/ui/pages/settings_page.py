@@ -10,6 +10,7 @@ from src.ui.components.controls import SmoothScrollArea
 from src.ui.components.update_card import UpdateCard
 from src.ui.i18n import tr
 
+from .settings_cookies import build_cookie_card, set_cookie_language
 from .settings_view import (
     build_appearance_card,
     build_behavior_card,
@@ -51,6 +52,7 @@ class SettingsInterface(QWidget):
             build_queue_card(self),
             self.turboCard,
             build_cobalt_card(self),
+            build_cookie_card(self),
             build_behavior_card(self),
         ):
             layout.addWidget(card)
@@ -69,7 +71,9 @@ class SettingsInterface(QWidget):
         self.setTabOrder(self.turboToggle, self.turboThreadsCombo)
         self.setTabOrder(self.turboThreadsCombo, self.cobaltCheck)
         self.setTabOrder(self.cobaltCheck, self.cobaltUrlInput)
-        self.setTabOrder(self.cobaltUrlInput, self.clipboardCheck)
+        self.setTabOrder(self.cobaltUrlInput, self.cookieCombo)
+        self.setTabOrder(self.cookieCombo, self.cookieFileBtn)
+        self.setTabOrder(self.cookieFileBtn, self.clipboardCheck)
         self.setTabOrder(self.clipboardCheck, self.trayCheck)
         self.setTabOrder(self.trayCheck, self.openLogsBtn)
         if hasattr(self.updateCard, "checkButton"):
@@ -100,6 +104,7 @@ class SettingsInterface(QWidget):
             self.lblCobaltEn.setText(tr("set.cobalt_enable", lang))
             self.lblCobaltUrl.setText(tr("set.cobalt_url", lang))
             save_cobalt_url(self, self.cobaltUrlInput.text(), persist=False, lang=lang)
+        set_cookie_language(self, lang)
         self.behHeading.setText(tr("set.behavior", lang))
         self.lblClipboard.setText(tr("set.clipboard_label", lang))
         self.lblTray.setText(tr("set.tray_label", lang))
