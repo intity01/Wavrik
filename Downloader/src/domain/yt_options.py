@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from src.core.runtime import find_deno, find_ffmpeg, find_node
 
 from .models import DownloadPreset
+from .yt_cookies import COOKIE_BROWSERS, _is_unc, apply_cookies, cookie_source
 from .yt_format import apply_preset_options, format_selector, template
 from .yt_policy import (
     apply_rate_limit_protection,
@@ -25,14 +25,11 @@ def sanitize_rename_pattern(pattern: str) -> str:
     return cleaned.strip(". ") or "{title}"
 
 
-def _is_unc(path: Any) -> bool:
-    return bool(path) and str(path).strip().startswith(("\\\\", "//"))
-
-
 @dataclass(frozen=True)
 class YtDownloadSettings:
     rename_pattern: str = "{title}"
     cookie_file: str = ""
+    cookie_browser: str = ""
     download_thumbnail: bool = False
     thumbnail_format: str = "jpg"
     thumbnail_quality: str = "original"
@@ -51,10 +48,11 @@ class YtDownloadSettings:
     def from_config(cls, config) -> YtDownloadSettings:
         if not config:
             return cls()
-        raw_cookie = config.get("cookieFile", "")
+        raw_cookie, source = config.get("cookieFile", ""), cookie_source(config)
         return cls(
             rename_pattern=sanitize_rename_pattern(config.get("renamePattern", "{title}")),
-            cookie_file="" if _is_unc(raw_cookie) else str(raw_cookie),
+            cookie_file="" if _is_unc(raw_cookie) or source != "file" else str(raw_cookie),
+            cookie_browser=source if source in COOKIE_BROWSERS else "",
             download_thumbnail=config.get("downloadThumbnail", False),
             thumbnail_format=config.get("thumbnailFormat", "jpg"),
             thumbnail_quality=config.get("thumbnailQuality", "original"),
@@ -80,6 +78,7 @@ def buildOptions(
 def metadataOptions(
     cookie_file: str = "",
     flat: bool | str = "in_playlist",
+    cookie_browser: str = "",
     socket_timeout: int = 30,
     max_items: int = 100,
 ) -> dict:
@@ -91,8 +90,7 @@ def metadataOptions(
         "socket_timeout": socket_timeout,
     }
     _apply_js_runtime(options)
-    if cookie_file and not _is_unc(cookie_file) and Path(cookie_file).is_file():
-        options["cookiefile"] = cookie_file
+    apply_cookies(options, cookie_file, cookie_browser)
     return options
 
 
@@ -126,8 +124,7 @@ def _apply_runtime_options(options: dict, settings: YtDownloadSettings) -> None:
     ffmpeg_dir = find_ffmpeg()
     if ffmpeg_dir:
         options["ffmpeg_location"] = ffmpeg_dir
-    if settings.cookie_file and not _is_unc(settings.cookie_file) and Path(settings.cookie_file).is_file():
-        options["cookiefile"] = settings.cookie_file
+    apply_cookies(options, settings.cookie_file, settings.cookie_browser)
 
 
 def _apply_js_runtime(options: dict) -> None:

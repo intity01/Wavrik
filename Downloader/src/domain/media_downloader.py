@@ -48,7 +48,7 @@ class MediaDownloader:
 
         settings = YtDownloadSettings.from_config(self.config)
         cookie = settings.cookie_file if cookie_file is None else cookie_file
-        options = metadataOptions(cookie, socket_timeout=settings.socket_timeout)
+        options = metadataOptions(cookie, socket_timeout=settings.socket_timeout, cookie_browser=settings.cookie_browser)
         with yt_dlp.YoutubeDL(options) as ydl:
             info = ydl.extract_info(url, download=False)
         entries = list(info.get("entries") or []) if info else []
