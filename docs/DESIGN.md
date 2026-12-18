@@ -61,7 +61,7 @@
 1. Page title + queue count
 2. URL input และ import actions
 3. Download Options
-4. Context banner เฉพาะเมื่อจำเป็น เช่น playlist, clipboard, update หรือ FFmpeg warning
+4. Context banner เฉพาะเมื่อจำเป็น เช่น playlist, clipboard หรือ FFmpeg warning
 5. Queue / empty state
 
 ### Download Options
@@ -85,18 +85,20 @@
 - Action เดียวที่เปลี่ยนตาม state: Download / Cancel / Retry / Open folder
 - Remove เป็น secondary action
 
-### Health and update banners
+### Health banner and update indicator
 
 - FFmpeg banner แสดงเฉพาะเมื่อผู้ใช้ต้องแก้ไข
 - ห้ามแสดง “Ready” success banner ค้างตลอด เพราะซ้ำกับสถานะปกติ
-- Update banner แสดงเฉพาะเมื่อพบ version ใหม่ และนำไปหน้า Settings
+- Update indicator อยู่มุมขวาบนของทุกหน้า แสดงเฉพาะเมื่อมี version ใหม่ กำลังดาวน์โหลด พร้อมติดตั้ง หรือดาวน์โหลดไม่สำเร็จ
+- ระหว่างดาวน์โหลดต้องบอกชื่อไฟล์ เปอร์เซ็นต์ และขนาด (`42%  54.1 / 128.4 MB`) พร้อมปุ่ม Cancel
+- Indicator และการ์ดใน Settings อ่าน state เดียวกันจาก `UpdateController` ห้ามเก็บ state แยก
 
 ## Settings information architecture
 
 - Appearance: ภาษาและธีม (สว่าง/มืด)
 - Queue: concurrency เท่านั้น
 - Behavior: clipboard/tray
-- Software updates: current version, startup preference, check state, release action, verified download state
+- Software updates: current version, automatic check preference, check state, release action, verified download state
 
 Format, quality และ save location ไม่ทำซ้ำใน Settings
 

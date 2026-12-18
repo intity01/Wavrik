@@ -61,7 +61,7 @@ def config(tmp_path: Path):
     cfg.update(
         downloadPath=str(tmp_path / "downloads"),
         minimizeToTray=False,
-        checkUpdatesOnStartup=False,
+        autoCheckUpdates=False,
     )
     return cfg
 

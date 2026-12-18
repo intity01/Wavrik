@@ -52,7 +52,7 @@ def initialize(window, dependencies: WindowDependencies) -> None:
     window._build_navigation()
     window._refresh_theme()
     window._setup_clipboard()
-    window._schedule_update_check()
+    window.pageSettings.updates.start()
 
 
 def _set_icon(window) -> None:

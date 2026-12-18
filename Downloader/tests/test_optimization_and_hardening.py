@@ -68,20 +68,3 @@ def test_audio_hpcp_whiten_accumulates_correctly():
     # In Essentia HPCP, ref_hz=440.0 maps A to index 0 (ESSENTIA_KEYS starts with A)
     top_bin = int(np.argmax(hpcp))
     assert top_bin == 0
-
-
-def test_schedule_update_check_wiring():
-    from unittest.mock import MagicMock
-    from src.ui.main_window import MediaDownloaderUI
-
-    mock_ui = MagicMock(spec=MediaDownloaderUI)
-    mock_ui._cfg = {"checkUpdatesOnStartup": True}
-    mock_ui.pageSettings = MagicMock()
-    MediaDownloaderUI._schedule_update_check(mock_ui)
-    mock_ui.pageSettings.triggerUpdateCheck.assert_called_once()
-
-    mock_ui_disabled = MagicMock(spec=MediaDownloaderUI)
-    mock_ui_disabled._cfg = {"checkUpdatesOnStartup": False}
-    mock_ui_disabled.pageSettings = MagicMock()
-    MediaDownloaderUI._schedule_update_check(mock_ui_disabled)
-    mock_ui_disabled.pageSettings.triggerUpdateCheck.assert_not_called()

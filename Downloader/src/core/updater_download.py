@@ -77,8 +77,8 @@ def _write_chunks(response, path: Path, digest, progress, total: int) -> None:
                 raise UpdateError("The update package is larger than the safety limit.")
             handle.write(chunk)
             digest.update(chunk)
-            if progress and total:
-                progress(min(100, int(written * 100 / total)))
+            if progress:
+                progress(written, total)
 
 
 def stream_asset(session, asset, path: Path, digest, progress) -> None:

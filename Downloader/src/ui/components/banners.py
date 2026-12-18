@@ -81,34 +81,3 @@ class PlaylistBanner(QFrame):
         self._detail.setText(tr("banner.playlist_count", lang).replace("{count}", str(self._count)))
         self._addBtn.setText(tr("banner.playlist_add_all", lang))
         self._closeBtn.setText(tr("banner.dismiss", lang))
-
-
-class UpdateBanner(QFrame):
-    viewRequested = pyqtSignal()
-    dismissed = pyqtSignal()
-
-    def __init__(self, info, parent=None):
-        super().__init__(parent)
-        self.setObjectName("InfoBanner")
-        self._info = info
-        row = QHBoxLayout(self)
-        text = QVBoxLayout()
-        self._heading = QLabel(tr("banner.update_title", "en").replace("{version}", str(info.version)), objectName="SectionTitle")
-        msg_key = "banner.update_safe" if info.can_download_safely else "banner.update_github"
-        self._detail = QLabel(tr(msg_key, "en"), objectName="MutedText", wordWrap=True)
-        text.addWidget(self._heading)
-        text.addWidget(self._detail)
-        self._viewBtn = PushButton(tr("banner.update_view", "en"))
-        self._closeBtn = ToolButton(tr("banner.dismiss", "en"))
-        self._viewBtn.clicked.connect(self.viewRequested.emit)
-        self._closeBtn.clicked.connect(self.dismissed.emit)
-        row.addLayout(text, 1)
-        row.addWidget(self._viewBtn)
-        row.addWidget(self._closeBtn)
-
-    def setLanguage(self, lang: str) -> None:
-        self._heading.setText(tr("banner.update_title", lang).replace("{version}", str(self._info.version)))
-        msg_key = "banner.update_safe" if self._info.can_download_safely else "banner.update_github"
-        self._detail.setText(tr(msg_key, lang))
-        self._viewBtn.setText(tr("banner.update_view", lang))
-        self._closeBtn.setText(tr("banner.dismiss", lang))

@@ -55,7 +55,7 @@ class UpdateManager:
         self,
         info: UpdateInfo,
         outputDir: Path,
-        progress: Callable[[int], None] | None = None,
+        progress: Callable[[int, int], None] | None = None,
     ) -> Path:
         if not info.can_download_safely or not info.asset:
             raise UpdateError("This release is not available as a verified in-app download.")

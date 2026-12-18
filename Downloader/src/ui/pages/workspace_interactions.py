@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from src.core.parser import normalizeUrl, parseImportFile, parseImportText
-from src.ui.components.banners import ClipboardBanner, PlaylistBanner, UpdateBanner
+from src.ui.components.banners import ClipboardBanner, PlaylistBanner
 from src.ui.i18n import tr
 
 
@@ -21,11 +21,6 @@ class WorkspaceInteractionMixin:
         banner = ClipboardBanner(url)
         banner.addRequested.connect(self.addUrl)
         self._showBanner("_clipboardBanner", banner)
-
-    def showUpdateBanner(self, info, view_callback) -> None:
-        banner = UpdateBanner(info)
-        banner.viewRequested.connect(view_callback)
-        self._showBanner("_updateBanner", banner)
 
     def _showBanner(self, name: str, banner) -> None:
         self._closeBanner(name)
