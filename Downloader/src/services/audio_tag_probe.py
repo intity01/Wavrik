@@ -11,7 +11,6 @@ from pathlib import Path
 from src.core.runtime import find_ffmpeg
 
 _PROBE_TIMEOUT_SEC = 30
-_ESCAPED = {"=", ";", "#", "\\", "\n"}
 
 
 def _bin(name: str) -> str | None:

@@ -15,9 +15,6 @@ def escape_applescript(text: str) -> str:
     return str(text).replace("\\", "\\\\").replace('"', '\\"').replace("\r", " ").replace("\n", " ")
 
 
-_escape_applescript = escape_applescript
-
-
 def run_applescript(script: str, timeout: float = 3.0) -> None:
     """Run an AppleScript command safely with a timeout."""
     try:

@@ -16,7 +16,6 @@ from src.services.audio_stems import (
     _ffmpeg_exe, _find_separator_bin, _normalize_wav_spec, _prepare_master_wav, _read_pcm16, _write_pcm16,
 )
 
-STEM_4_MODES = (("HT-Demucs 4-Stem + Phase Lock (Studio Quality)", "htdemucs"), ("Instant Studio DSP 4-Stem (Zero-Download)", "dsp_4stem"))
 _HTDEMUCS_MODEL = "htdemucs.yaml"
 
 
@@ -77,9 +76,6 @@ def separate_4stems(source: str | Path, output_dir: str | Path | None = None, mo
         for s, d in zip(st_dsts, dsts):
             os.replace(s, d)
     return Stem4Result(dsts[0], dsts[1], dsts[2], dsts[3], actual_mode)
-
-
-separate_stems_4stem = separate_4stems
 
 
 def synthesize_instrumental(master: Path, vocals: Path) -> Path | None:
