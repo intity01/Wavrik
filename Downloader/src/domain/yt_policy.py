@@ -20,6 +20,7 @@ def apply_thumbnail_options(options: dict, output_dir: Path, settings) -> None:
 
 
 def apply_rate_limit_protection(options: dict, settings) -> None:
+    """Pace requests only. YouTube clients stay on yt-dlp defaults, which upstream keeps working."""
     if not settings.rate_limit_protection:
         return
     options.update({
@@ -32,7 +33,6 @@ def apply_rate_limit_protection(options: dict, settings) -> None:
         "geo_bypass": True,
         "geo_bypass_country": None,
         "geo_bypass_ip_block": None,
-        "extractor_args": {"youtube": {"player_client": ["android", "web", "web_embedded", "mweb", "ios"]}},
         "http_headers": _headers(),
     })
 

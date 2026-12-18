@@ -8,7 +8,6 @@ from src.core.runtime import find_node
 from src.domain.presets import getPreset
 from src.domain.native_paths import target_path
 from src.domain.yt_options import YtDownloadSettings, _apply_js_runtime, buildOptions
-from src.domain.yt_policy import apply_rate_limit_protection
 from src.services.audio_hpcp import _whiten_to_hpcp
 
 
@@ -39,18 +38,13 @@ def test_concurrent_fragment_downloads_and_buffer_performance(tmp_path: Path):
     assert options.get("http_chunk_size") == 10485760
 
 
-def test_enhanced_anti_throttling_player_clients():
-    options = {}
-    settings = YtDownloadSettings(rate_limit_protection=True)
-    apply_rate_limit_protection(options, settings)
-    yt_args = options.get("extractor_args", {}).get("youtube", {})
-    clients = yt_args.get("player_client", [])
-    assert "web_embedded" in clients
-    assert "mweb" in clients
-    assert "android" in clients
-    # yt-dlp 2026.12.06 fails on YouTube with player_skip (configs or webpage):
-    # "cannot access local variable 'new_player_ytcfg'".
-    assert "player_skip" not in yt_args
+def test_youtube_client_choice_is_left_to_yt_dlp(tmp_path: Path):
+    # A pinned player_client/player_skip list broke every YouTube download once YouTube changed,
+    # even with the newest yt-dlp. yt-dlp maintains the working client list, so never override it.
+    for protection in (True, False):
+        settings = YtDownloadSettings(rate_limit_protection=protection)
+        options = buildOptions(tmp_path, getPreset("audio_best"), lambda _: None, settings)
+        assert "youtube" not in options.get("extractor_args", {})
 
 
 def test_target_path_traversal_hardening(tmp_path: Path):

@@ -116,7 +116,7 @@ class MediaDownloaderUI(WindowLifecycleMixin, QMainWindow):
         applyTheme(self, self._cfg)
 
     def _schedule_update_check(self) -> None:
-        if self._cfg and self._cfg.get("checkUpdatesOnStartup", False) and hasattr(self.pageSettings, "triggerUpdateCheck"):
+        if self._cfg and self._cfg.get("checkUpdatesOnStartup", False):
             self.pageSettings.triggerUpdateCheck()
 
     def _update_available(self, info) -> None:

@@ -75,6 +75,9 @@ class SettingsInterface(QWidget):
         if hasattr(self.updateCard, "checkButton"):
             self.setTabOrder(self.openLogsBtn, self.updateCard.checkButton)
 
+    def triggerUpdateCheck(self) -> None:
+        self.updateCard.check(silent=True)
+
     def _open_logs(self) -> None:
         log_dir = self._cfg.appDataDir / "logs"
         log_dir.mkdir(parents=True, exist_ok=True)

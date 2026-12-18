@@ -10,40 +10,36 @@ from src.ui.i18n import tr
 class WorkspaceInteractionMixin:
     def _onPlaylistDetected(self, url: str, title: str, count: int, entries: list) -> None:
         self._removeCard(url)
-        current = getattr(self, "_playlistBanner", None)
-        if current:
-            current.deleteLater()
         banner = PlaylistBanner(title, count)
-        banner.setLanguage(getattr(self, "_lang", "en"))
         urls = [item.get("url", "") for item in entries]
         banner.addAllRequested.connect(lambda: self.addUrls(urls))
-        banner.dismissed.connect(banner.deleteLater)
-        self.bannerArea.addWidget(banner)
-        self._playlistBanner = banner
+        self._showBanner("_playlistBanner", banner)
 
     def showClipboardBanner(self, url: str) -> None:
         if normalizeUrl(url) in self._cards:
             return
-        current = getattr(self, "_clipboardBanner", None)
-        if current:
-            current.deleteLater()
         banner = ClipboardBanner(url)
-        banner.setLanguage(getattr(self, "_lang", "en"))
         banner.addRequested.connect(self.addUrl)
-        banner.dismissed.connect(banner.deleteLater)
-        self.bannerArea.addWidget(banner)
-        self._clipboardBanner = banner
+        self._showBanner("_clipboardBanner", banner)
 
     def showUpdateBanner(self, info, view_callback) -> None:
-        current = getattr(self, "_updateBanner", None)
-        if current:
-            current.deleteLater()
         banner = UpdateBanner(info)
-        banner.setLanguage(getattr(self, "_lang", "en"))
         banner.viewRequested.connect(view_callback)
-        banner.dismissed.connect(banner.deleteLater)
+        self._showBanner("_updateBanner", banner)
+
+    def _showBanner(self, name: str, banner) -> None:
+        self._closeBanner(name)
+        banner.setLanguage(getattr(self, "_lang", "en"))
+        banner.dismissed.connect(lambda: self._closeBanner(name))
         self.bannerArea.addWidget(banner)
-        self._updateBanner = banner
+        setattr(self, name, banner)
+
+    def _closeBanner(self, name: str) -> None:
+        """Forget the banner before deleting it, so later calls never touch a dead widget."""
+        current = getattr(self, name, None)
+        if current:
+            setattr(self, name, None)
+            current.deleteLater()
 
     def _onDownloadAll(self) -> None:
         self._downloadAllPending = True
