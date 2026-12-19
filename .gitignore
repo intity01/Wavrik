@@ -69,3 +69,22 @@ desktop.ini
 .claude/
 .verify/
 .impeccable/
+
+# Private files and downloads: never in a public repository
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+*cookies*.txt
+sign_in.dat
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.ogg
+*.opus
+*.mp4
+*.mkv
+*.webm
+*.mid
