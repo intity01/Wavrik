@@ -17,6 +17,7 @@ class WindowDependencies:
     updater: object
     tray: object
     history: object
+    engine: object | None = None
 
 
 def resolve_dependencies(

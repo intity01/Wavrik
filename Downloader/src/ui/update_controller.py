@@ -72,6 +72,11 @@ class UpdateController(QObject):
             self._download_signals = None
             self._set(UpdateState(UpdatePhase.AVAILABLE, self.state.info))
 
+    def forget(self) -> None:
+        """Stop offering what was found, for example after going back to an earlier version."""
+        self.cancel()
+        self._set(UpdateState())
+
     def open_release(self) -> None:
         if self.state.info:
             QDesktopServices.openUrl(QUrl(self.state.info.release_url))
