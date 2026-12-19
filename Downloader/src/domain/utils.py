@@ -23,6 +23,8 @@ def friendly_error(message: str) -> str:
         return "This item is DRM-protected and cannot be downloaded."
     if "unsupported url" in lower:
         return "This website or URL is not supported."
+    if "not a bot" in lower:  # Also says "sign in", but the item is public; YouTube is limiting the network.
+        return "YouTube is limiting this network right now. Wait a few hours, then try again."
     if "private" in lower or "login" in lower or "sign in" in lower:
         return "This item may require login or cookies."
     if "429" in lower or "too many requests" in lower or "rate limit" in lower:

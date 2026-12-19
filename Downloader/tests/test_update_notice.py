@@ -211,6 +211,15 @@ def test_provider_breakage_points_to_the_update_check(message):
     assert "check for updates" in friendly_error(message).lower()
 
 
+def test_a_bot_check_is_not_reported_as_a_private_item():
+    text = friendly_error(
+        "ERROR: [youtube] abc: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies"
+    ).lower()
+    assert "limiting this network" in text
+    assert "login" not in text
+    assert "login" in friendly_error("ERROR: [youtube] abc: Private video. Sign in if you've been granted access").lower()
+
+
 def test_ordinary_failures_do_not_blame_the_version():
     for message in ("ERROR: [youtube] abc: Video unavailable", "Requested format is not available", "HTTP Error 403: Forbidden"):
         assert "update" not in friendly_error(message).lower()
