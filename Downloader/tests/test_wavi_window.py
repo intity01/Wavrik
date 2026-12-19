@@ -6,8 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtGui import QGuiApplication
+from PyQt6.QtWidgets import QAbstractButton, QCheckBox
 
 from src.core.updater import UpdateManager
 from src.domain.models import DownloadResult, JobState
@@ -170,3 +171,15 @@ def test_the_window_stays_usable_at_its_smallest_size(qtbot, make):
     assert (window.width(), window.height()) == (760, 600)
     assert window.panel.geometry().right() <= window.width()
     assert window.files.width() >= 300
+
+
+def test_every_control_is_easy_to_hit(qtbot, make):
+    window = make()
+    window.control.open_settings("advanced")
+    qtbot.wait(20)
+    boxes = [box for box in window.findChildren(QCheckBox) if box.isVisible()]
+    small = [one for one in window.findChildren(QAbstractButton) if one.isVisible() and one.height() < 38]
+    assert boxes and not small
+    box, before = boxes[0], boxes[0].isChecked()
+    qtbot.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().topLeft() + QPoint(2, 2))
+    assert box.isChecked() is not before

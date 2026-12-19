@@ -2,20 +2,22 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QRectF
+from PyQt6.QtCore import QPoint, QRectF
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QCheckBox, QRadioButton, QStyle, QStyleOptionButton
 
 from src.ui.theme.paint import centered, colors, draw_icon
 
 _SIZE = 18
+_TARGET = 38  # Easy to hit: the whole row answers, not only the small box.
 
 
 def _paint(button, part: QStyle.SubElement, label: QStyle.ControlElement, radius: float) -> None:
     option = QStyleOptionButton()
     button.initStyleOption(option)
     c, on = colors(), button.isChecked()
-    box = centered(QRectF(button.style().subElementRect(part, option, button)), _SIZE).adjusted(1, 1, -1, -1)
+    place = QRectF(button.style().subElementRect(part, option, button)) if button.text() else QRectF(button.rect())
+    box = centered(place, _SIZE).adjusted(1, 1, -1, -1)
     painter = QPainter(button)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     border = c["text"] if button.hasFocus() else c["accent"] if on else c["border_strong"]
@@ -39,10 +41,24 @@ def _mark(painter: QPainter, box: QRectF, color: str, radius: float) -> None:
 
 
 class Check(QCheckBox):
+    def __init__(self, text: str = ""):
+        super().__init__(text)
+        self.setMinimumSize(_TARGET, _TARGET)
+
+    def hitButton(self, pos: QPoint) -> bool:
+        return self.rect().contains(pos)
+
     def paintEvent(self, _event) -> None:
         _paint(self, QStyle.SubElement.SE_CheckBoxIndicator, QStyle.ControlElement.CE_CheckBoxLabel, 4)
 
 
 class Radio(QRadioButton):
+    def __init__(self, text: str = ""):
+        super().__init__(text)
+        self.setMinimumHeight(_TARGET)
+
+    def hitButton(self, pos: QPoint) -> bool:
+        return self.rect().contains(pos)
+
     def paintEvent(self, _event) -> None:
         _paint(self, QStyle.SubElement.SE_RadioButtonIndicator, QStyle.ControlElement.CE_RadioButtonLabel, _SIZE / 2 - 1)
