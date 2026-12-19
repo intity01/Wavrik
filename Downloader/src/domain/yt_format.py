@@ -4,10 +4,15 @@ from __future__ import annotations
 
 from .models import DownloadPreset
 
+# libvorbis rejects a fixed 256 kbps for mono sound, so ask for the matching quality level instead.
+_VORBIS_QUALITY = {"256": "2", "192": "4", "128": "6"}
+
 
 def format_selector(preset: DownloadPreset) -> str:
     if preset.media_type == "audio":
         return _audio_selector(preset.container)
+    if preset.container == "webm":
+        return _webm_selector(preset.video_height)
     if preset.video_height:
         height = preset.video_height
         return f"bestvideo[height<={height}]+bestaudio/best[height<={height}]/best"
@@ -19,10 +24,24 @@ def apply_preset_options(options: dict, preset: DownloadPreset) -> None:
         options["postprocessors"] = [{
             "key": "FFmpegExtractAudio",
             "preferredcodec": preset.container,
-            "preferredquality": preset.audio_bitrate or "0",
+            "preferredquality": _quality(preset),
         }]
     elif preset.media_type != "audio":
-        options["merge_output_format"] = preset.container
+        # WEBM cannot hold H.264 or AAC. When a site has nothing else, MKV keeps the clip playable.
+        options["merge_output_format"] = "webm/mkv" if preset.container == "webm" else preset.container
+
+
+def _quality(preset: DownloadPreset) -> str:
+    bitrate = preset.audio_bitrate or "0"
+    return _VORBIS_QUALITY.get(bitrate, bitrate) if preset.container == "vorbis" else bitrate
+
+
+def _webm_selector(height: int | None) -> str:
+    cap = f"[height<={height}]" if height else ""
+    return (
+        f"bestvideo[ext=webm]{cap}+bestaudio[ext=webm]/best[ext=webm]{cap}"
+        f"/bestvideo{cap}+bestaudio/best{cap}/best"
+    )
 
 
 def template(pattern: str) -> str:

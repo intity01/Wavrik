@@ -16,6 +16,7 @@ from src.core.config_helpers import (
     _valid_bool,
     _valid_text,
 )
+
 from .json_store import JsonStore
 
 
@@ -45,7 +46,7 @@ DEFAULT_SETTINGS = {
     "rateLimitProtection": True,
     "sleepInterval": 1,
     "maxSleepInterval": 10,
-    "cobaltEnabled": True,
+    "cobaltEnabled": False,
     "cobaltUrl": "https://api.cobalt.tools/",
     "cobaltApiKey": "",
     "turboDownloadEnabled": True,

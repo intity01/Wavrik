@@ -12,6 +12,7 @@ from .audio_batch import download_all
 from .cobalt_client import CobaltClient
 from .cobalt_downloader import CobaltDownloader
 from .download_files import map_entries, metadata, resolve_output, resolve_thumbnail
+from .cobalt_security import cobalt_ready
 from .download_support import DownloadCancelled
 from .models import DownloadPreset, DownloadResult, JobState
 from .native_downloader import NativeDownloader, native_kind
@@ -88,7 +89,7 @@ class MediaDownloader:
                 self.lastDownloadedFile = res.file_path
             if selected == "native" or res.success or res.state == JobState.CANCELLED:
                 return res
-        if selected == "cobalt" or (selected == "auto" and self.config and self.config.get("cobaltEnabled", True)):
+        if selected == "cobalt" or (selected == "auto" and cobalt_ready(self.config)):
             res = self._cobalt_download(url, output_dir, preset, progress_callback)
             if res.success:
                 self.lastDownloadedFile = res.file_path
