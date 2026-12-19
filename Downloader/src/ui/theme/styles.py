@@ -5,10 +5,10 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PyQt6.QtGui import QFont, QFontDatabase
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PyQt6.QtWidgets import QApplication
 
-from . import key_colors, qss_base, qss_controls, qss_layout
+from . import key_colors, qss_base, qss_controls, qss_layout, qss_wavi
 from .tokens import THEMES, palette
 
 _FONT_LOADED = False
@@ -19,20 +19,31 @@ def applyTheme(window, config=None) -> None:
     tokens = palette(theme)
     accent = tokens["accent"]
     app = QApplication.instance()
+    _load_font()
     if app:
         app.setProperty("appTheme", theme)
         app.setProperty("accentColor", accent)
+        app.setPalette(_with_accent(app.palette(), tokens))
 
     styles = (
         qss_base.build(tokens, accent)
         + qss_controls.build(tokens, accent)
         + qss_layout.build(tokens, accent)
         + key_colors.build_qss(theme)
+        + qss_wavi.build(tokens)
     )
 
     window.setStyleSheet(styles)
     window.style().unpolish(window)
     window.style().polish(window)
+
+
+def _with_accent(colors: QPalette, tokens: dict[str, str]) -> QPalette:
+    """Check boxes and radio buttons use our colour, not the one chosen in Windows."""
+    colors.setColor(QPalette.ColorRole.Accent, QColor(tokens["accent"]))
+    colors.setColor(QPalette.ColorRole.Highlight, QColor(tokens["accent"]))
+    colors.setColor(QPalette.ColorRole.HighlightedText, QColor(tokens["accent_text"]))
+    return colors
 
 
 def _theme_name(config) -> str:
