@@ -36,7 +36,7 @@ DEFAULT_SETTINGS = {
     "minimizeToTray": False,
     "maxConcurrentDownloads": 2,
     "firstRun": True,
-    "checkUpdatesOnStartup": False,
+    "autoCheckUpdates": True,
     "cookieFile": "",
     "renamePattern": "{title}",
     "downloadThumbnail": False,
@@ -96,7 +96,7 @@ class Config:
         settings["downloadEngine"] = settings.get("downloadEngine") if settings.get("downloadEngine") in _ENGINES else "auto"
         settings["maxConcurrentDownloads"] = _bounded_int(settings.get("maxConcurrentDownloads"), 2, 1, 5)
         for key in (
-            "clipboardMonitoring", "minimizeToTray", "firstRun", "checkUpdatesOnStartup",
+            "clipboardMonitoring", "minimizeToTray", "firstRun", "autoCheckUpdates",
             "downloadThumbnail", "rateLimitProtection", "cobaltEnabled", "turboDownloadEnabled",
         ):
             settings[key] = _valid_bool(settings.get(key), DEFAULT_SETTINGS[key])

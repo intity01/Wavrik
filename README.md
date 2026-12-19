@@ -51,6 +51,8 @@
 
 แอปตรวจสอบอัปเดตจาก GitHub Releases ของ `intity01/Wavrik` (ตั้งไว้ที่ `GITHUB_REPO` ใน `Downloader/src/core/config.py`) ถ้า fork ไปเผยแพร่เอง ให้เปลี่ยนค่านี้เป็น repository ของคุณก่อนสร้าง release ระบบรองรับเฉพาะ immutable release ที่มี SHA-256 digest และไม่รัน installer อัตโนมัติ
 
+แอปถาม GitHub ว่ามีเวอร์ชันใหม่หรือไม่ตอนเปิดโปรแกรมและวันละครั้ง ปิดได้ที่ Settings → Software updates
+
 ## สร้าง Windows release
 
 ```bat

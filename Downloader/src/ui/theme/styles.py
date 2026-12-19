@@ -40,11 +40,6 @@ def _theme_name(config) -> str:
     return theme if theme in THEMES else "light"
 
 
-def isDarkTheme() -> bool:
-    app = QApplication.instance()
-    return bool(app) and app.property("appTheme") == "dark"
-
-
 def getFont(size: int = 10, isBold: bool = False) -> QFont:
     _load_font()
     if "Inter" in QFontDatabase.families():

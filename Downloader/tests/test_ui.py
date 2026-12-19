@@ -240,7 +240,7 @@ def test_key_color_palette_theme_switch_and_language_settings(qtbot, config, log
     assert palette("light") == LIGHT
     assert palette("dark") == DARK
     assert config.get("theme") == "light"
-    assert config.get("checkUpdatesOnStartup") is False
+    assert config.get("autoCheckUpdates") is False
 
     window = _window(qtbot, config, logger, fake_downloader, history)
     assert QApplication.instance().property("appTheme") == "light"

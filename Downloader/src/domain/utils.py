@@ -13,6 +13,9 @@ def percent(data: dict) -> float:
         return (float(data.get("downloaded_bytes", 0)) / total * 100) if total else 0.0
 
 
+_PROVIDER_CHANGED = ("error code: 152", "needs to be reloaded", "unable to extract", "please report this issue on")
+
+
 def friendly_error(message: str) -> str:
     """Convert technical error messages to user-friendly ones."""
     lower = message.lower()
@@ -20,12 +23,16 @@ def friendly_error(message: str) -> str:
         return "This item is DRM-protected and cannot be downloaded."
     if "unsupported url" in lower:
         return "This website or URL is not supported."
+    if "not a bot" in lower:  # Also says "sign in", but the item is public; YouTube is limiting the network.
+        return "YouTube is limiting this network right now. Wait a few hours, then try again."
     if "private" in lower or "login" in lower or "sign in" in lower:
         return "This item may require login or cookies."
     if "429" in lower or "too many requests" in lower or "rate limit" in lower:
         return "This website is limiting requests. Wait a few minutes, then try again."
     if "403" in lower or "access denied" in lower or "forbidden" in lower:
         return "This website denied access. Check that the item is public or add valid cookies."
+    if any(term in lower for term in _PROVIDER_CHANGED):
+        return "This website changed and this version could not read it. Open Settings, check for updates, then try again."
     if "requested format" in lower or "no video formats" in lower:
         return "The selected format is unavailable. Choose another quality and try again."
     if "no space left" in lower or "disk full" in lower:

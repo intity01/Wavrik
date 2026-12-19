@@ -7,7 +7,6 @@ import math
 CURVE_EQUAL_POWER = "equal_power"
 CURVE_LINEAR = "linear"
 CURVE_SCRATCH = "scratch"
-SUPPORTED_CURVES = (CURVE_EQUAL_POWER, CURVE_LINEAR, CURVE_SCRATCH)
 
 
 def crossfader_gains(position: float, curve: str = "equal_power") -> tuple[float, float]:

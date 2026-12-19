@@ -116,7 +116,7 @@ def test_requirements_security_versions():
     req_path = Path(__file__).resolve().parents[2] / "requirements.txt"
     content = req_path.read_text(encoding="utf-8")
     assert "requests>=2.32.4" in content
-    assert "yt-dlp>=2026.6.9" in content
+    assert "yt-dlp>=2026.12.12" in content
 
 
 def test_download_worker_throttling_perf_01(tmp_path: Path):

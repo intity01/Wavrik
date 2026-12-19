@@ -19,6 +19,7 @@ def build(tokens: dict[str, str], accent: str) -> str:
     QLabel#FieldLabel {{ color: {tokens['text_subtle']}; font-size: 9pt; font-weight: 700; letter-spacing: 0.3px; }}
     QLabel#PresetLabel {{ font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace; color: {tokens['text_muted']}; font-size: 9pt; font-weight: 600; }}
     QLabel#Thumbnail {{ background: {tokens['bg']}; color: {tokens['text_subtle']}; border: 1px solid {tokens['border']}; border-radius: 4px; font-size: 9pt; }}
+    QFrame#UpdateIndicator {{ background: {tokens['surface']}; border: 1px solid {tokens['border_strong']}; border-radius: 6px; }}
     QFrame#InfoBanner {{ background: {tokens['surface']}; border: 1px solid {tokens['border_strong']}; border-radius: 6px; }}
     QFrame#HealthGood {{ background: {tokens['panel']}; border: 1px solid {tokens['success']}; border-radius: 6px; }}
     QFrame#HealthWarning {{ background: {tokens['panel']}; border: 1px solid {tokens['warning']}; border-radius: 6px; }}

@@ -42,9 +42,6 @@ class DangerPushButton(QPushButton):
         self.setObjectName("DangerButton")
 
 
-TransparentToolButton = ToolButton
-
-
 class LineEdit(QLineEdit):
     pass
 

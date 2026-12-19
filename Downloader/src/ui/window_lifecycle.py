@@ -18,6 +18,11 @@ class WindowLifecycleMixin:
         except Exception:
             pass
         try:
+            if hasattr(self, "pageSettings"):
+                self.pageSettings.updates.cleanup()
+        except Exception:
+            pass
+        try:
             if hasattr(self, "pageLibrary") and hasattr(self.pageLibrary, "cleanup"):
                 self.pageLibrary.cleanup()
         except Exception:

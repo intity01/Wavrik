@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from threading import Event
 
 from PyQt6.QtCore import QObject, QRunnable, pyqtSignal
 
@@ -15,7 +16,7 @@ _GENERIC_ERROR = "The update could not be completed. Check your connection and d
 class UpdateSignals(QObject):
     checked = pyqtSignal(object)
     downloaded = pyqtSignal(str)
-    progress = pyqtSignal(int)
+    progress = pyqtSignal(int, int)
     error = pyqtSignal(str)
 
 
@@ -35,22 +36,29 @@ class CheckUpdateWorker(QRunnable):
 
 
 class DownloadUpdateWorker(QRunnable):
-    def __init__(self, manager, info, output_dir: Path, signals: UpdateSignals):
+    def __init__(self, manager, info, output_dir: Path, signals: UpdateSignals, cancelled: Event | None = None):
         super().__init__()
         self._manager = manager
         self._info = info
         self._outputDir = output_dir
         self._signals = signals
+        self._cancelled = cancelled or Event()
 
     def run(self) -> None:
         try:
             path = self._manager.downloadVerified(
                 self._info,
                 self._outputDir,
-                self._signals.progress.emit,
+                self._progress,
             )
             self._signals.downloaded.emit(str(path))
         except UpdateError as exc:
             self._signals.error.emit(str(exc))
         except Exception:
             self._signals.error.emit(_GENERIC_ERROR)
+
+    def _progress(self, written: int, total: int) -> None:
+        """Runs between chunks, so raising here stops the transfer and removes the partial file."""
+        if self._cancelled.is_set():
+            raise UpdateError("The update download was cancelled.")
+        self._signals.progress.emit(written, total)

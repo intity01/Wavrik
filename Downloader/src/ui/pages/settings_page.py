@@ -9,6 +9,7 @@ from src.services.platform_actions import open_path
 from src.ui.components.controls import SmoothScrollArea
 from src.ui.components.update_card import UpdateCard
 from src.ui.i18n import tr
+from src.ui.update_controller import UpdateController
 
 from .settings_view import (
     build_appearance_card,
@@ -24,7 +25,6 @@ class SettingsInterface(QWidget):
     themeChanged = pyqtSignal()
     languageChanged = pyqtSignal(str)
     concurrencyChanged = pyqtSignal(int)
-    updateAvailable = pyqtSignal(object)
 
     def __init__(self, config, updater, parent=None):
         super().__init__(parent)
@@ -54,8 +54,8 @@ class SettingsInterface(QWidget):
             build_behavior_card(self),
         ):
             layout.addWidget(card)
-        self.updateCard = UpdateCard(self._updater, self._cfg)
-        self.updateCard.updateAvailable.connect(self.updateAvailable.emit)
+        self.updates = UpdateController(self._updater, self._cfg, self)
+        self.updateCard = UpdateCard(self.updates)
         layout.addWidget(self.updateCard)
         layout.addStretch(1)
         scroll.setWidget(content)

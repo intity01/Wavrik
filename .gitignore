@@ -65,3 +65,7 @@ desktop.ini
 *.sublime-project
 *.sublime-workspace
 
+# Local agent and editor state (never commit)
+.claude/
+.verify/
+.impeccable/

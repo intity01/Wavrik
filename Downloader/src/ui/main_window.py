@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QMainWindow,
     QStackedWidget,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -17,6 +18,7 @@ from src.ui.components.navigation import (
     NavigationItemPosition,
     NavigationPanel,
 )
+from src.ui.components.update_indicator import UpdateIndicator
 from src.ui.i18n import tr
 from src.ui.pages.audio_tools_page import AudioToolsInterface
 from src.ui.pages.library_page import LibraryInterface
@@ -44,7 +46,11 @@ class MediaDownloaderUI(WindowLifecycleMixin, QMainWindow):
         self.navigationPanel = NavigationPanel()
         self.stackedWidget = QStackedWidget()
         layout.addWidget(self.navigationPanel)
-        layout.addWidget(self.stackedWidget, 1)
+        content = QVBoxLayout()
+        content.setSpacing(0)
+        self._content = content
+        content.addWidget(self.stackedWidget, 1)
+        layout.addLayout(content, 1)
 
     def _build_pages(self) -> None:
         self.pageWorkspace = WorkspaceInterface(self._dl, self._hist, self._cfg)
@@ -69,7 +75,8 @@ class MediaDownloaderUI(WindowLifecycleMixin, QMainWindow):
         self.pageSettings.themeChanged.connect(self._refresh_theme)
         self.pageSettings.languageChanged.connect(self._apply_language)
         self.pageSettings.concurrencyChanged.connect(self.pageWorkspace.setMaxConcurrency)
-        self.pageSettings.updateAvailable.connect(self._update_available)
+        self.updateIndicator = UpdateIndicator(self.pageSettings.updates)
+        self._content.insertWidget(0, self.updateIndicator)
 
     def _build_navigation(self) -> None:
         lang = self._cfg.get("language", "en") if self._cfg else "en"
@@ -92,7 +99,7 @@ class MediaDownloaderUI(WindowLifecycleMixin, QMainWindow):
 
     def _apply_language(self, lang: str) -> None:
         self.navigationPanel.setLanguage(lang)
-        for page in (self.pageWorkspace, self.pageLibrary, self.pageAudioTools, self.pageSettings):
+        for page in (self.pageWorkspace, self.pageLibrary, self.pageAudioTools, self.pageSettings, self.updateIndicator):
             if hasattr(page, "setLanguage"):
                 page.setLanguage(lang)
 
@@ -114,13 +121,6 @@ class MediaDownloaderUI(WindowLifecycleMixin, QMainWindow):
 
     def _refresh_theme(self) -> None:
         applyTheme(self, self._cfg)
-
-    def _schedule_update_check(self) -> None:
-        if self._cfg and self._cfg.get("checkUpdatesOnStartup", False) and hasattr(self.pageSettings, "triggerUpdateCheck"):
-            self.pageSettings.triggerUpdateCheck()
-
-    def _update_available(self, info) -> None:
-        self.pageWorkspace.showUpdateBanner(info, lambda: self.switchTo(self.pageSettings))
 
     def _setup_clipboard(self) -> None:
         self._clipboard = QApplication.clipboard()

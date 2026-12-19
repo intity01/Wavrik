@@ -45,7 +45,3 @@ def getPreset(key_or_label: str | None) -> DownloadPreset:
     if key_or_label in _BY_LABEL:
         return _BY_LABEL[key_or_label]
     return PRESETS[0]
-
-
-def labels() -> list[str]:
-    return [preset.label for preset in PRESETS]
