@@ -27,7 +27,7 @@ def set_language(lang: str) -> None:
         app.setProperty("appLang", lang)
 
 
-def t(key: str, **values) -> str:
+def t(key: str, /, **values) -> str:
     text = tr(f"wavi.{key}", language())
     for name, value in values.items():
         text = text.replace("{" + name + "}", str(value))
