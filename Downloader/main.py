@@ -35,8 +35,6 @@ def _create_app():
     app.setOrganizationName("MediaDownloaderPRO")
     if sys.platform == "darwin":
         app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, True)
-        app.setAttribute(Qt.ApplicationAttribute.AA_EnableHighDpiScaling, True)
-        app.setAttribute(Qt.ApplicationAttribute.AA_UseHighDpiPixmaps, True)
     return app
 
 
@@ -142,7 +140,9 @@ def main(argv: list[str] | None = None) -> int:
 
 def _cleanup_before_quit(window, tray) -> None:
     """Perform unified cleanup before application quits."""
+    from PyQt6.QtCore import QThreadPool
     window.cleanup()
+    QThreadPool.globalInstance().waitForDone(3000)  # A job that answers after Qt is gone raises an error.
     tray.stop()
 
 

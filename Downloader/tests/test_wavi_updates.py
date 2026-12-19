@@ -11,6 +11,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QThreadPool
 from PyQt6.QtWidgets import QCheckBox
 
+from main import _cleanup_before_quit
 from src.core.engine_updater import NEEDS_APP, EngineUpdater, UpdateError
 from src.core.update_models import ReleaseAsset, UpdateInfo, UpdatePhase, UpdateState
 from src.core.updater import UpdateManager
@@ -197,3 +198,18 @@ def test_the_daily_check_can_be_turned_off(qtbot, make, monkeypatch):
     updates[0]._automatic_check()
     updates[1]._automatic_check()
     assert asked == [True, True] and window.config.get("autoCheckUpdates") is False
+
+
+def test_quitting_waits_for_a_job_that_is_still_asking(qtbot, make, monkeypatch):
+    answered = Event()
+
+    def slow():
+        Event().wait(0.3)
+        answered.set()
+        return ()
+
+    monkeypatch.setattr(tool_versions_worker, "tool_versions", slow)
+    window = make()
+    window.control.open_settings("versions")
+    _cleanup_before_quit(window, SimpleNamespace(stop=lambda: None))
+    assert answered.is_set() and QThreadPool.globalInstance().activeThreadCount() == 0
