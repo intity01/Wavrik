@@ -1,46 +1,56 @@
-"""Semantic theme tokens (Wavrik Key Colors: light ink default, graphite dark)."""
+"""Semantic theme tokens (Wavi: warm paper light theme, warm near-black dark theme, one berry accent)."""
 
 from __future__ import annotations
 
-ACCENT = "#0E1116"
+ACCENT = "#B3245A"
 
 LIGHT = {
-    "bg": "#F6F7F9",
-    "panel": "#FFFFFF",
+    "bg": "#FFFBFA",
+    "panel": "#FFFBFA",
     "surface": "#FFFFFF",
-    "surface_hover": "#F1F3F6",
-    "border": "#E4E7EC",
-    "border_strong": "#CDD2DA",
-    "text": "#0E1116",
-    "text_muted": "#3D4552",
-    "text_subtle": "#5B6472",
+    "surface_hover": "#F6EEEC",
+    "soft": "#FBE4EB",
+    "border": "#E2D6D5",
+    "border_strong": "#8C7480",
+    "text": "#231A1E",
+    "text_muted": "#6B5560",
+    "text_subtle": "#6B5560",
     "accent": ACCENT,
+    "accent_hover": "#94194A",
     "accent_text": "#FFFFFF",
-    "accent_surface": "#F1F3F6",
-    "accent_border": "#0E1116",
-    "success": "#15803D",
-    "warning": "#B45309",
-    "danger": "#F85149",
+    "accent_surface": "#FBE4EB",
+    "accent_border": ACCENT,
+    "mascot": "#E0527F",
+    "success": "#17703A",
+    "warning": "#8A4B00",
+    "danger": "#B42318",
 }
 
 DARK = {
-    "bg": "#0F1113",
-    "panel": "#14171A",
-    "surface": "#191D21",
-    "surface_hover": "#1F252B",
-    "border": "#262C33",
-    "border_strong": "#36404A",
-    "text": "#F1F5F9",
-    "text_muted": "#B4BFCC",
-    "text_subtle": "#8A94A2",
-    "accent": "#F1F5F9",
-    "accent_text": "#0E1116",
-    "accent_surface": "#1F252B",
-    "accent_border": "#F1F5F9",
-    "success": "#22C55E",
-    "warning": "#F59E0B",
-    "danger": "#F85149",
+    "bg": "#171315",
+    "panel": "#171315",
+    "surface": "#0F0C0D",
+    "surface_hover": "#241D20",
+    "soft": "#33242B",
+    "border": "#4A3B42",
+    "border_strong": "#8B7480",
+    "text": "#F7EFF2",
+    "text_muted": "#C3AFB8",
+    "text_subtle": "#C3AFB8",
+    "accent": "#F59BBB",
+    "accent_hover": "#FFB9D0",
+    "accent_text": "#171315",
+    "accent_surface": "#33242B",
+    "accent_border": "#F59BBB",
+    "mascot": "#F59BBB",
+    "success": "#7FD6A0",
+    "warning": "#F3BF6B",
+    "danger": "#FF9C8F",
 }
+
+# The time badge sits on pictures, so it looks the same in both themes.
+BADGE_BACKGROUND = "#171315"
+BADGE_TEXT = "#FFFFFF"
 
 # Camelot wheel position 1..12 -> hue. The same hue marks the minor (A) and major (B) key at that position.
 KEY_HUES = (
@@ -57,7 +67,7 @@ def palette(theme: str = "light") -> dict[str, str]:
 
 def key_tint(hex_color: str, theme: str = "light") -> str:
     """Blend a key hue toward the theme surface so text on it stays readable."""
-    base = 0x14171A if theme == "dark" else 0xFFFFFF
+    base = 0x171315 if theme == "dark" else 0xFFFBFA
     weight = 0.22 if theme == "dark" else 0.16
     value = int(hex_color.lstrip("#"), 16)
     channels = []

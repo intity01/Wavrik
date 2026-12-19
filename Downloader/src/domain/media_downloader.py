@@ -7,10 +7,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 from src.core.parser import validateUrl
+from src.core.sign_in import cookie_options
 
 from .audio_batch import download_all
 from .cobalt_client import CobaltClient
 from .cobalt_downloader import CobaltDownloader
+from .cobalt_security import cobalt_ready
 from .download_files import map_entries, metadata, resolve_output, resolve_thumbnail
 from .download_support import DownloadCancelled
 from .models import DownloadPreset, DownloadResult, JobState
@@ -49,7 +51,7 @@ class MediaDownloader:
         settings = YtDownloadSettings.from_config(self.config)
         cookie = settings.cookie_file if cookie_file is None else cookie_file
         options = metadataOptions(cookie, socket_timeout=settings.socket_timeout)
-        with yt_dlp.YoutubeDL(options) as ydl:
+        with cookie_options(self.config, url) as cookies, yt_dlp.YoutubeDL(cookies | options) as ydl:
             info = ydl.extract_info(url, download=False)
         entries = list(info.get("entries") or []) if info else []
         if entries:
@@ -88,7 +90,7 @@ class MediaDownloader:
                 self.lastDownloadedFile = res.file_path
             if selected == "native" or res.success or res.state == JobState.CANCELLED:
                 return res
-        if selected == "cobalt" or (selected == "auto" and self.config and self.config.get("cobaltEnabled", True)):
+        if selected == "cobalt" or (selected == "auto" and cobalt_ready(self.config)):
             res = self._cobalt_download(url, output_dir, preset, progress_callback)
             if res.success:
                 self.lastDownloadedFile = res.file_path

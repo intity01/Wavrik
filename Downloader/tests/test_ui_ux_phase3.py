@@ -31,7 +31,7 @@ def test_button_tiers_and_hierarchy(qtbot, config, logger, fake_downloader, hist
     assert isinstance(win.pageAudioTools.batchBtn, PushButton)
     assert isinstance(win.pageAudioTools.previewShiftedBtn, PushButton)
     assert isinstance(win.pageAudioTools.openFolderBtn, ToolButton)
-    assert LIGHT["danger"] == "#F85149" and DARK["danger"] == "#F85149"
+    assert LIGHT["danger"] == "#B42318" and DARK["danger"] == "#FF9C8F"
 
 
 def test_dimensions_fonts_and_margins(qtbot, config, logger, fake_downloader, history):

@@ -6,6 +6,8 @@ from pathlib import Path
 
 from .models import DownloadPreset
 
+_SOUND_EXTS = frozenset({"mp3", "m4a", "aac", "ogg", "opus", "wav", "flac", "alac", "mka"})
+
 
 def metadata(info: dict) -> dict:
     return {
@@ -13,7 +15,16 @@ def metadata(info: dict) -> dict:
         "duration": int(info.get("duration") or 0),
         "thumbnail": info.get("thumbnail", ""),
         "uploader": info.get("uploader", "Unknown creator"),
+        **_shape(info),
     }
+
+
+def _shape(info: dict) -> dict:
+    """Tell sound-only items from clips, and how sharp the best clip is."""
+    formats = [f for f in info.get("formats") or [info] if isinstance(f, dict)]
+    clips = [f for f in formats if f.get("vcodec") != "none" and f.get("ext") not in _SOUND_EXTS]
+    height = max((int(f.get("height") or 0) for f in clips), default=0)
+    return {"kind": "video" if clips else "audio", "height": height}
 
 
 def map_entries(entries: list[dict]) -> list[dict]:
@@ -22,7 +33,12 @@ def map_entries(entries: list[dict]) -> list[dict]:
         url = item.get("webpage_url") or item.get("url", "")
         if url and not url.startswith(("http://", "https://")):
             url = f"https://www.youtube.com/watch?v={url}"
-        results.append({"title": item.get("title", "Untitled"), "url": url})
+        thumbnails = [t.get("url") for t in item.get("thumbnails") or [] if t.get("url")]
+        results.append({
+            "title": item.get("title", "Untitled"), "url": url,
+            "duration": int(item.get("duration") or 0),
+            "thumbnail": item.get("thumbnail") or (thumbnails[-1] if thumbnails else ""),
+        })
     return results
 
 

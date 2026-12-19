@@ -27,7 +27,7 @@ def build(tokens: dict[str, str], accent: str) -> str:
     QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color: {tokens['border_strong']}; }}
     QComboBox::drop-down {{ border: none; width: 22px; }}
     QComboBox QAbstractItemView {{ background: {tokens['panel']}; color: {tokens['text']}; border: 1px solid {tokens['border_strong']}; selection-background-color: {accent}; selection-color: {fg}; border-radius: 6px; }}
-    QCheckBox {{ spacing: 8px; color: {tokens['text']}; min-height: 24px; }}
+    QCheckBox {{ spacing: 8px; color: {tokens['text']}; min-height: 38px; }}
     QPushButton#StateToggle {{ min-height: 32px; padding: 0 10px; background: {tokens['bg']}; color: {tokens['text_subtle']}; border: 1px solid {tokens['border']}; border-radius: 5px; font-weight: 700; font-size: 9pt; }}
     QPushButton#StateToggle:hover {{ background: {tokens['surface_hover']}; border-color: {tokens['border_strong']}; }}
     QPushButton#StateToggle:checked {{ background: {accent}; color: {fg}; border-color: {accent}; }}

@@ -1,8 +1,8 @@
 ; Inno Setup script for Wavrik · Media Downloader PRO.
-; Build with: iscc /DMyAppVersion=2.3.0 installer.iss  (the release workflow passes the tag version)
+; Build with: iscc /DMyAppVersion=2.4.0 installer.iss  (the release workflow passes the tag version)
 #define MyAppName "Media Downloader PRO"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.3.0"
+  #define MyAppVersion "2.4.0"
 #endif
 #define MyAppPublisher "Wavrik contributors"
 #define MyAppURL "https://github.com/intity01/Wavrik"

@@ -22,6 +22,7 @@ class UpdateInfo:
     release_url: str
     immutable: bool
     asset: ReleaseAsset | None = None
+    declined: bool = False  # Went back from it before: shown where updates live, never offered.
 
     @property
     def can_download_safely(self) -> bool:
@@ -48,6 +49,10 @@ class UpdateState:
     total: int = 0
     path: Path | None = None
     error: str = ""
+
+    @property
+    def is_declined(self) -> bool:
+        return self.phase == UpdatePhase.AVAILABLE and bool(self.info and self.info.declined)
 
     @property
     def package_size(self) -> int:

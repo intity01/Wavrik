@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from src.core.parser import normalizeUrl
 
+PUBLIC_INSTANCE = "api.cobalt.tools"
 LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 MEDIA_EXTENSIONS = frozenset({
     "mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac", "wma", "aiff", "aif",
@@ -105,3 +106,11 @@ def safe_media_filename(name: str, fallback_ext: str) -> str:
     if not stem or stem.split(".")[0].upper() in _RESERVED_NAMES:
         stem = "download"
     return f"{stem}.{ext}"
+
+
+def cobalt_ready(config) -> bool:
+    """The public server answers only with an access key, so without one it costs time and shares the link for nothing."""
+    if not config or not config.get("cobaltEnabled", False):
+        return False
+    host = _host_of(str(config.get("cobaltUrl", "") or "")) or PUBLIC_INSTANCE
+    return bool(config.get("cobaltApiKey", "")) or host != PUBLIC_INSTANCE

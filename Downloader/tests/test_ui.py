@@ -235,8 +235,8 @@ def test_key_color_palette_theme_switch_and_language_settings(qtbot, config, log
 
     from src.ui.theme.tokens import ACCENT, DARK, LIGHT, palette
 
-    assert ACCENT == "#0E1116"
-    assert DARK["bg"] == "#0F1113"
+    assert ACCENT == "#B3245A"
+    assert DARK["bg"] == "#171315"
     assert palette("light") == LIGHT
     assert palette("dark") == DARK
     assert config.get("theme") == "light"

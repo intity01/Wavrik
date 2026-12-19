@@ -12,7 +12,12 @@ import requests
 from src.core.config import Config
 from src.domain.cobalt_client import CobaltClient, CobaltError, preset_to_cobalt_request
 from src.domain.cobalt_downloader import CobaltDownloader
-from src.domain.cobalt_models import CobaltPickerItem, CobaltRequest, CobaltResponse, CobaltStatus
+from src.domain.cobalt_models import (
+    CobaltPickerItem,
+    CobaltRequest,
+    CobaltResponse,
+    CobaltStatus,
+)
 from src.domain.media_downloader import MediaDownloader
 from src.domain.models import DownloadResult, JobState
 from src.domain.presets import getPreset
@@ -237,7 +242,7 @@ def test_ui_and_config_cobalt(qtbot, tmp_path: Path):
 
     # Verify Config defaults
     cfg = Config(tmp_path)
-    assert cfg.get("cobaltEnabled") is True
+    assert cfg.get("cobaltEnabled") is False
     assert "cobalt" in cfg.get("cobaltUrl")
     assert cfg.get("cobaltApiKey") == ""
 

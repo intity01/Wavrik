@@ -8,7 +8,7 @@ def build(tokens: dict[str, str], accent: str) -> str:
     accent_bd = tokens.get("accent_border", "#1F4F48")
     return f"""
     QMainWindow, QWidget#AppRoot, QStackedWidget {{ background: {tokens['bg']}; color: {tokens['text']}; }}
-    QWidget {{ color: {tokens['text']}; font-family: "Inter", "Segoe UI", ".SF Pro Text"; font-size: 10pt; }}
+    QWidget {{ color: {tokens['text']}; font-family: "Inter", "Leelawadee UI", "Segoe UI", ".SF Pro Text"; font-size: 10pt; }}
     QLabel#BrandTitle {{ font-size: 12pt; font-weight: 800; color: {tokens['text']}; }}
     QLabel#BrandSubtitle {{ font-size: 9pt; color: {tokens['text_subtle']}; }}
     QLabel#NavCategoryLabel {{ font-size: 9pt; font-weight: 700; color: {tokens['text_subtle']}; padding-left: 10px; padding-top: 10px; padding-bottom: 2px; letter-spacing: 0.6px; }}

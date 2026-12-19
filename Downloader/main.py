@@ -5,7 +5,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from src.core import engine_loader
 from src.core.config import Config
+from src.core.engine_updater import EngineUpdater
 from src.core.logger import Logger
 from src.core.runtime import application_root, find_deno, find_ffmpeg, resource_root
 from src.core.updater import UpdateManager
@@ -33,8 +35,6 @@ def _create_app():
     app.setOrganizationName("MediaDownloaderPRO")
     if sys.platform == "darwin":
         app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, True)
-        app.setAttribute(Qt.ApplicationAttribute.AA_EnableHighDpiScaling, True)
-        app.setAttribute(Qt.ApplicationAttribute.AA_UseHighDpiPixmaps, True)
     return app
 
 
@@ -113,11 +113,13 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if (cli_code := _handle_cli(args)) is not None:
         return cli_code
+    config = Config()
+    if (engine_code := engine_loader.begin(args, config.appDataDir)) is not None:
+        return engine_code
     from src.core.crash_handler import install_crash_handler
-    from src.ui.main_window import MediaDownloaderUI
+    from src.ui.wavi.window import WaviWindow
 
     app = _create_app()
-    config = Config()
     logger = Logger(logDir=config.appDataDir / "logs")
     install_crash_handler(logger)
     tray = _mod_attr("TrayIcon")()
@@ -127,8 +129,9 @@ def main(argv: list[str] | None = None) -> int:
         downloader=MediaDownloader(logger, config),
         updater=UpdateManager(Config.VERSION, Config.GITHUB_REPO, logger),
         tray=tray, history=HistoryManager(config, logger),
+        engine=EngineUpdater(config, engine_loader.current_version()),
     )
-    window = MediaDownloaderUI(deps)
+    window = WaviWindow(deps)
     tray.setCallbacks(window.show, app.quit)
     app.aboutToQuit.connect(lambda: _cleanup_before_quit(window, tray))
     window.show()
@@ -137,10 +140,9 @@ def main(argv: list[str] | None = None) -> int:
 
 def _cleanup_before_quit(window, tray) -> None:
     """Perform unified cleanup before application quits."""
-    if hasattr(window, "cleanup"):
-        window.cleanup()
-    elif hasattr(window, "pageWorkspace") and hasattr(window.pageWorkspace, "_cleanup"):
-        window.pageWorkspace._cleanup()
+    from PyQt6.QtCore import QThreadPool
+    window.cleanup()
+    QThreadPool.globalInstance().waitForDone(3000)  # A job that answers after Qt is gone raises an error.
     tray.stop()
 
 

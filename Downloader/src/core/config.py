@@ -16,6 +16,7 @@ from src.core.config_helpers import (
     _valid_bool,
     _valid_text,
 )
+
 from .json_store import JsonStore
 
 
@@ -45,7 +46,7 @@ DEFAULT_SETTINGS = {
     "rateLimitProtection": True,
     "sleepInterval": 1,
     "maxSleepInterval": 10,
-    "cobaltEnabled": True,
+    "cobaltEnabled": False,
     "cobaltUrl": "https://api.cobalt.tools/",
     "cobaltApiKey": "",
     "turboDownloadEnabled": True,
@@ -59,7 +60,7 @@ _ENGINES = {"auto", "cobalt", "native", "yt-dlp"}
 class Config:
     """Load, validate, and save user settings."""
 
-    VERSION = "2.3.0"
+    VERSION = "2.4.0"
     APP_NAME = "Wavrik"
     # Set to the public owner/repository slug as part of the release process.
     GITHUB_REPO = "intity01/Wavrik"

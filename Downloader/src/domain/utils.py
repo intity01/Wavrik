@@ -25,7 +25,7 @@ def friendly_error(message: str) -> str:
         return "This website or URL is not supported."
     if "not a bot" in lower:  # Also says "sign in", but the item is public; YouTube is limiting the network.
         return "YouTube is limiting this network right now. Wait a few hours, then try again."
-    if "private" in lower or "login" in lower or "sign in" in lower:
+    if any(term in lower for term in ("private", "login", "log in", "sign in", "members-only", "join this channel")):
         return "This item may require login or cookies."
     if "429" in lower or "too many requests" in lower or "rate limit" in lower:
         return "This website is limiting requests. Wait a few minutes, then try again."

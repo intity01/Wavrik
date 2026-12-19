@@ -14,6 +14,7 @@ import requests
 from src.core.runtime import find_ffmpeg
 
 from .models import DownloadPreset, DownloadResult, JobState
+from .native_convert import fit_preset
 from .native_file import NativeDownloadError, download_file
 from .native_manifest import build_command, wait_for_ffmpeg
 from .native_paths import manifest_extension, reserve_target
@@ -65,7 +66,8 @@ class NativeDownloader:
 
     def _download_file(self, url, output_dir, preset, progress) -> DownloadResult:
         request_get = TurboRequests(requests.get, self._turbo)
-        return download_file(self._cancel, request_get, url, output_dir, preset, progress)
+        result = download_file(self._cancel, request_get, url, output_dir, preset, progress)
+        return fit_preset(result, preset, _ffmpeg_executable(), self._cancel) if result.success else result
 
     def _download_manifest(self, url, output_dir, preset, progress) -> DownloadResult:
         if self._cancel.is_set():
