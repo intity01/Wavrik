@@ -79,3 +79,11 @@ def history(config, logger):
 @pytest.fixture
 def fake_downloader():
     return FakeDownloader()
+
+
+@pytest.fixture(autouse=True)
+def asked_pictures(monkeypatch) -> list[tuple[str, str]]:
+    """Tests never fetch a picture from the internet; this lists what would have been fetched."""
+    asked: list[tuple[str, str]] = []
+    monkeypatch.setattr("src.ui.wavi.thumbs.Thumbs._start", lambda _self, url, image, _use: asked.append((url, image)))
+    return asked

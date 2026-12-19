@@ -8,6 +8,7 @@ from src.services import history_edits
 
 from . import formats
 from .items import FileItem, from_history
+from .pictures import Pictures
 from .words import t
 
 _LIMIT = 1000
@@ -34,6 +35,7 @@ class ListControl(QObject):
         items = from_history(history.getHistory(_LIMIT))
         for item in items:
             item.thumb = window.thumbs.path(item.url) or item.thumb
+        self._pictures = Pictures(self._files, window.thumbs, window.inspector)
         self._connect()
         self._model.set_items(items)
 
@@ -111,6 +113,7 @@ class ListControl(QObject):
             history_edits.remove(self._history, item.entry)  # It was taken off the list while it was stopping.
             return
         if item.state == "ok":
+            self._pictures.after_download(item)
             self._window.reader.read(item)
             self._window.toast.say(t("toast.done", title=item.title), t("open"), lambda: self._go_to(item))
 
