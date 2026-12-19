@@ -31,4 +31,5 @@ def build(tokens: dict[str, str], accent: str) -> str:
     QScrollBar:vertical {{ background: transparent; width: 6px; margin: 0; }}
     QScrollBar::handle:vertical {{ background: {tokens['border_strong']}; min-height: 28px; border-radius: 3px; }}
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: none; }}
     """

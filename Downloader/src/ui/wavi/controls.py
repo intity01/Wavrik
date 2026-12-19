@@ -28,7 +28,7 @@ class ValueMenu(QPushButton):
         super().__init__(next((text for value, text in values if value == current), ""))
         self.setProperty("wavi", "secondary")
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-        self.setIcon(icon("down", colors()["text"], 10))
+        self.setIcon(icon("down", colors()["text"], 10, gap=8))
         self.setIconSize(QSize(18, 10))
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAccessibleName(f"{name} {self.text()}")
@@ -82,6 +82,7 @@ class Section(QWidget):
     def __init__(self, name: str):
         super().__init__()
         self.head = QPushButton(name, checkable=True)
+        self.head.setObjectName("SectionHead")
         self.head.setProperty("wavi", "flat")
         self.head.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self.head.setCursor(Qt.CursorShape.PointingHandCursor)
