@@ -6,6 +6,8 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from src.core.sign_in import cookie_options
+
 from .download_support import DownloadCancelled, log_error
 from .models import AttemptContext, DownloadPreset, DownloadResult, JobState
 from .utils import friendly_error
@@ -42,7 +44,7 @@ def _attempt(owner, url: str, ctx: AttemptContext) -> tuple[DownloadResult, bool
     import yt_dlp
 
     try:
-        with yt_dlp.YoutubeDL(ctx.options) as ydl:
+        with cookie_options(owner.config, url) as cookies, yt_dlp.YoutubeDL(cookies | ctx.options) as ydl:
             info = ydl.extract_info(url, download=True)
         return _finish(owner, ctx, info or {}), False
     except DownloadCancelled:
