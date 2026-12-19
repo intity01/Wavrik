@@ -61,12 +61,12 @@ def _create_wav_file(path: Path, seconds: float = 2.0, sr: int = 16000, channels
     return path
 
 
-def test_lazy_imports_media_downloader_and_cli():
+def test_lazy_imports_media_downloader_and_cli(monkeypatch):
     """Verify that importing media_downloader does not eagerly load yt_dlp extractors."""
     # Ensure yt_dlp is not eagerly imported
     for mod in list(sys.modules):
         if mod == "yt_dlp" or mod.startswith("yt_dlp."):
-            del sys.modules[mod]
+            monkeypatch.delitem(sys.modules, mod)  # Put back afterwards, so later tests share one yt_dlp.
 
     import src.domain.media_downloader as md  # noqa: F401
 
