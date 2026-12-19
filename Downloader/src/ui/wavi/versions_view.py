@@ -6,7 +6,7 @@ from PyQt6.QtCore import QThreadPool
 
 from src.ui.workers.tool_versions_worker import ToolVersionsSignals, ToolVersionsWorker
 
-from .controls import OptionRow, Section, ValueMenu
+from .controls import OptionRow, Section, SwitchRow, ValueMenu
 from .update_line import UpdateLine
 from .versions import Versions
 from .widgets import button, label
@@ -22,6 +22,7 @@ class VersionsSection(Section):
         self.rows.addWidget(self.lines[0])
         if versions.engine:
             self._add_engine()
+        self.rows.addWidget(SwitchRow(t("up.auto"), bool(config.get("autoCheckUpdates", True)), self._set_auto))
         self.others = label("", "small", wrap=True)
         self.others.hide()
         self.rows.addWidget(self.others)
@@ -42,6 +43,9 @@ class VersionsSection(Section):
         self.rows.addWidget(OptionRow(t("up.channel"), menu))
         self._versions.engine.changed.connect(self._show_back)
         self._show_back()
+
+    def _set_auto(self, on: bool) -> None:
+        self._config.update(autoCheckUpdates=on)
 
     def _pick(self, channel: str) -> None:
         self._config.update(engineChannel=channel)

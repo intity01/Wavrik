@@ -26,6 +26,7 @@ WORDS = {
         "yt-dlp reads clips from the sites. When a site changes, updating this alone is usually enough.",
         "yt-dlp เป็นตัวอ่านคลิปจากเว็บ เวลาเว็บเปลี่ยน อัปเดตแค่ตัวนี้มักจะพอ",
     ),
+    "up.auto": ("Check for updates every day", "ตรวจหาอัปเดตทุกวัน"),
     "up.channel": ("yt-dlp updates", "รับ yt-dlp รุ่น"),
     "up.channel.stable": ("Stable", "ปกติ"),
     "up.channel.nightly": ("Nightly", "ทดสอบรายวัน"),

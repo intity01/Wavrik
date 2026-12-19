@@ -37,7 +37,7 @@ WORDS: dict[str, tuple[str, str]] = {
     "sites.login": ("Some clips need a sign-in", "บางคลิปต้องล็อกอิน"), "sites.no": ("Cannot download", "โหลดไม่ได้"),
     "sites.no.text": ("Spotify, Disney+, Prime Video and other services that lock their files", "Spotify, Disney+, Prime Video และบริการที่ล็อกไฟล์ไว้"),
     "sites.files": ("File types", "ได้ไฟล์แบบไหน"), "sites.sound": ("Sound", "เสียง"), "sites.clip": ("Clip", "คลิป"),
-    "sites.clip.text": ("MP4, MKV, WEBM, AVI up to 2160p", "MP4, MKV, WEBM, AVI ชัดสุด 2160p"),
+    "sites.clip.text": ("MP4 up to 2160p, MKV and WEBM up to 1080p, AVI up to 720p", "MP4 ชัดสุด 2160p, MKV และ WEBM 1080p, AVI 720p"),
     "sites.set": ("Playlist", "ทั้งชุด"), "sites.set.text": ("Up to 100 items at a time", "เพลย์ลิสต์ ครั้งละไม่เกิน 100 รายการ"),
     "sites.not": ("Not yet", "ยังไม่มี"), "sites.not.text": ("Subtitles and pictures from posts", "ซับไตเติล และรูปจากโพสต์"),
     "fail.drm": ("The files are locked (DRM), so they cannot be downloaded", "ไฟล์ถูกล็อกไว้ (DRM) จึงโหลดไม่ได้"),

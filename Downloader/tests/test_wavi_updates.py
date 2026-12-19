@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import QThreadPool
+from PyQt6.QtWidgets import QCheckBox
 
 from src.core.engine_updater import NEEDS_APP, EngineUpdater, UpdateError
 from src.core.update_models import ReleaseAsset, UpdateInfo, UpdatePhase, UpdateState
@@ -177,3 +178,22 @@ def test_settings_show_versions_and_the_way_back(qtbot, make):
     section._pick("nightly")
     assert window.versions.manager.channel == "nightly"
     _phase(qtbot, window, UpdatePhase.AVAILABLE)
+
+
+def test_the_daily_check_can_be_turned_off(qtbot, make, monkeypatch):
+    window = make()
+    asked = []
+    updates = (window.versions.app.updates, window.versions.engine.updates)
+    for one in updates:
+        monkeypatch.setattr(one, "check", lambda silent=False: asked.append(silent))
+        monkeypatch.setattr(type(one.manager), "isConfigured", True, raising=False)
+    window.control.open_settings("versions")
+    switch = next(box for box in window.findChildren(QCheckBox) if "every day" in box.accessibleName())
+    switch.setChecked(True)
+    updates[0]._automatic_check()
+    updates[1]._automatic_check()
+    assert asked == [True, True]
+    switch.setChecked(False)
+    updates[0]._automatic_check()
+    updates[1]._automatic_check()
+    assert asked == [True, True] and window.config.get("autoCheckUpdates") is False
