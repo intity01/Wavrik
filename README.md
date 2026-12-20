@@ -1,4 +1,4 @@
-# Wavrik · Media Downloader PRO 2.4.0
+# Wavrik · Media Downloader PRO 2.5.0
 
 [![CI](https://github.com/intity01/Wavrik/actions/workflows/ci.yml/badge.svg)](https://github.com/intity01/Wavrik/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/intity01/Wavrik)](https://github.com/intity01/Wavrik/releases/latest)
@@ -25,13 +25,13 @@
 ## ติดตั้ง (สำหรับผู้ใช้ทั่วไป)
 
 1. ไปที่ [Releases ล่าสุด](https://github.com/intity01/Wavrik/releases/latest)
-2. ดาวน์โหลด `MediaDownloaderPRO-v2.4.0-Setup.exe` แล้วดับเบิลคลิกเพื่อติดตั้ง (ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ เลือกติดตั้งให้ทุกผู้ใช้ได้ในหน้าติดตั้ง)
+2. ดาวน์โหลด `MediaDownloaderPRO-v2.5.0-Setup.exe` แล้วดับเบิลคลิกเพื่อติดตั้ง (ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ เลือกติดตั้งให้ทุกผู้ใช้ได้ในหน้าติดตั้ง)
 3. เปิดโปรแกรมจาก Start Menu — FFmpeg รวมมาในตัวติดตั้งแล้ว ไม่ต้องติดตั้งอะไรเพิ่ม
 
-ถ้าไม่อยากติดตั้ง ให้ใช้ `MediaDownloaderPRO-v2.4.0-Windows-x64.zip` แตกไฟล์แล้วเปิด `MediaDownloaderPRO.exe` ได้เลย ตรวจความถูกต้องของไฟล์ได้ด้วย `.sha256` ที่แนบมา:
+ถ้าไม่อยากติดตั้ง ให้ใช้ `MediaDownloaderPRO-v2.5.0-Windows-x64.zip` แตกไฟล์แล้วเปิด `MediaDownloaderPRO.exe` ได้เลย ตรวจความถูกต้องของไฟล์ได้ด้วย `.sha256` ที่แนบมา:
 
 ```powershell
-(Get-FileHash .\MediaDownloaderPRO-v2.4.0-Setup.exe -Algorithm SHA256).Hash
+(Get-FileHash .\MediaDownloaderPRO-v2.5.0-Setup.exe -Algorithm SHA256).Hash
 ```
 
 > Windows SmartScreen อาจเตือนเพราะไฟล์ยังไม่มี code-signing certificate ให้กด **More info → Run anyway** หลังตรวจ SHA-256 แล้ว

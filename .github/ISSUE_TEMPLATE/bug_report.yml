@@ -7,7 +7,7 @@ body:
     attributes:
       label: Version
       description: Settings → About, or the installer file name.
-      placeholder: "2.4.0"
+      placeholder: "2.5.0"
     validations:
       required: true
   - type: dropdown
