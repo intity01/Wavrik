@@ -11,11 +11,11 @@ from PyQt6 import sip
 from PyQt6.QtCore import QThreadPool
 from PyQt6.QtWidgets import QCheckBox
 
-from main import _cleanup_before_quit
 from src.core.engine_updater import NEEDS_APP, EngineUpdater, UpdateError
 from src.core.update_models import ReleaseAsset, UpdateInfo, UpdatePhase, UpdateState
 from src.core.updater import UpdateManager
 from src.domain.models import DownloadResult, JobState
+from src.launch import cleanup_before_quit
 from src.services.history_manager import HistoryManager
 from src.ui.wavi import versions as versions_module
 from src.ui.wavi.window import WaviWindow
@@ -211,5 +211,5 @@ def test_quitting_waits_for_a_job_that_is_still_asking(qtbot, make, monkeypatch)
     monkeypatch.setattr(tool_versions_worker, "tool_versions", slow)
     window = make()
     window.control.open_settings("versions")
-    _cleanup_before_quit(window, SimpleNamespace(stop=lambda: None))
+    cleanup_before_quit(window, SimpleNamespace(stop=lambda: None))
     assert answered.is_set() and QThreadPool.globalInstance().activeThreadCount() == 0

@@ -14,8 +14,8 @@ def _text(t: dict[str, str]) -> str:
     fonts = ", ".join(f'"{name}"' for name in FONT_FAMILIES)
     return f"""
     QWidget#Wavi {{ background: {t['bg']}; }}
-    QWidget#Wavi, QWidget#Wavi QWidget, QDialog#WaviDialog, QDialog#WaviDialog QWidget {{ font-family: {fonts}; }}
-    QWidget#Wavi QLabel, QDialog#WaviDialog QLabel, QWidget#Wavi QLineEdit {{ font-size: 15px; color: {t['text']}; background: transparent; }}
+    QWidget#Wavi, QWidget#Wavi QWidget, QWidget#Splash QWidget, QDialog#WaviDialog, QDialog#WaviDialog QWidget {{ font-family: {fonts}; }}
+    QWidget#Wavi QLabel, QWidget#Splash QLabel, QDialog#WaviDialog QLabel, QWidget#Wavi QLineEdit {{ font-size: 15px; color: {t['text']}; background: transparent; }}
     QWidget#Wavi QLabel[role="small"] {{ font-size: 13px; color: {t['text_muted']}; }}
     QWidget#Wavi QLabel[role="bad"] {{ color: {t['danger']}; }}
     QWidget#Wavi QLabel[role="warn"] {{ color: {t['warning']}; }}
