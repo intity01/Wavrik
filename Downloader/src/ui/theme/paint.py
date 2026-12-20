@@ -23,7 +23,10 @@ from .icon_paths import SITE_PATHS, UI_PATHS
 from .mascot import POSES
 from .tokens import palette
 
-FONT_FAMILIES = ("Anuphan", "IBM Plex Sans Thai", "Inter", "Leelawadee UI", "Segoe UI")
+FONT_FAMILIES = (
+    "Anuphan", "IBM Plex Sans Thai", "Inter", "Leelawadee UI", "Segoe UI",
+    "Yu Gothic UI", "Microsoft YaHei UI", "Malgun Gothic",  # Without these Windows draws Japanese in a bitmap font.
+)
 
 
 def colors() -> dict[str, str]:
@@ -65,13 +68,14 @@ def centered(rect: QRectF, size: float) -> QRectF:
     return QRectF(r.center().x() - size / 2, r.center().y() - size / 2, size, size)
 
 
-def icon(name: str, color: str, size: int = 18) -> QIcon:
+def icon(name: str, color: str, size: int = 18, gap: int = 0) -> QIcon:
+    """`gap` is empty room on the left, for an icon that follows its text."""
     result = QIcon()
     for scale in (1, 2):
-        image = QImage(size * scale, size * scale, QImage.Format.Format_ARGB32_Premultiplied)
+        image = QImage((size + gap) * scale, size * scale, QImage.Format.Format_ARGB32_Premultiplied)
         image.fill(Qt.GlobalColor.transparent)
         painter = QPainter(image)
-        draw_icon(painter, name, QRectF(0, 0, size * scale, size * scale), color)
+        draw_icon(painter, name, QRectF(gap * scale, 0, size * scale, size * scale), color)
         painter.end()
         pixmap = QPixmap.fromImage(image)
         pixmap.setDevicePixelRatio(scale)
