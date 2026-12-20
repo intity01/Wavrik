@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QAbstractItemView, QListView, QToolTip
 
 from .items import FileItem
 from .list_model import ITEM, FileModel
+from .motion import BoxMotion
 from .row_delegate import RowDelegate
 from .row_layout import RowLayout, retry_text
 from .words import t
@@ -26,6 +27,7 @@ class FileList(QListView):
         self.open_item: FileItem | None = None
         self.hot = ""
         self.keyboard = False
+        self.motion = BoxMotion(self.viewport())
         self.setModel(model)
         self.setItemDelegate(RowDelegate(self))
         self.setMouseTracking(True)
@@ -44,6 +46,10 @@ class FileList(QListView):
     def set_open(self, item: FileItem | None) -> None:
         self.open_item = item
         self.viewport().update()
+
+    def scrollContentsBy(self, dx: int, dy: int) -> None:
+        super().scrollContentsBy(dx, dy)
+        self.motion.scrolled(dx, dy)
 
     def current_item(self) -> FileItem | None:
         return self.currentIndex().data(ITEM) if self.currentIndex().isValid() else None

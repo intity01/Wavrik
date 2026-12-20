@@ -17,6 +17,7 @@ from src.ui.theme.paint import (
 )
 from src.ui.theme.tokens import BADGE_BACKGROUND, BADGE_TEXT
 
+from .motion import Motion
 from .thumbs import picture
 
 
@@ -89,9 +90,10 @@ class Picture(QWidget):
         super().__init__()
         self.setFixedSize(width, height)
         self._path = self._icon = self._badge = ""
+        self._motion = Motion(self)
 
     def show_picture(self, path: str, icon_name: str, badge: str) -> None:
-        """No path and no icon means "still loading"."""
+        """No path and no icon means "still loading": Wavi waits there."""
         self._path, self._icon, self._badge = path, icon_name, badge
         self.update()
 
@@ -99,12 +101,14 @@ class Picture(QWidget):
         painter, c, box = QPainter(self), colors(), QRectF(self.rect())
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setClipPath(rounded(box, 8))
-        painter.fillRect(box, QColor(c["soft"] if self._icon or self._path else c["border"]))
+        painter.fillRect(box, QColor(c["soft"]))
         image = picture(self._path, self.size(), self.devicePixelRatioF())
         if image:
             painter.drawPixmap(0, 0, image)
         elif self._icon:
             draw_icon(painter, self._icon, centered(box, 24), c["text_muted"])
+        else:
+            draw_mascot(painter, "loading", box.adjusted(4, 4, -4, -4), self._motion.frame("loading"))
         if self._badge:
             used = font(13)
             width = QFontMetrics(used).horizontalAdvance(self._badge) + 12
@@ -113,15 +117,3 @@ class Picture(QWidget):
             painter.setFont(used)
             painter.setPen(QColor(BADGE_TEXT))
             painter.drawText(place, Qt.AlignmentFlag.AlignCenter, self._badge)
-
-
-class Mascot(QWidget):
-    def __init__(self, pose: str, size: int):
-        super().__init__()
-        self._pose = pose
-        self.setFixedSize(size, size)
-
-    def paintEvent(self, _event) -> None:
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        draw_mascot(painter, self._pose, QRectF(self.rect()))

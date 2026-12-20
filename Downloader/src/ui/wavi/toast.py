@@ -13,17 +13,19 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from .motion import Mascot
 from .widgets import button, label
 from .words import t
 
 _WITH_ACTION_MS, _PLAIN_MS = 8000, 4000
-_EDGE = 24
+_EDGE, _ART = 24, 40
 
 
 class Toast(QFrame):
     def __init__(self, parent: QWidget):
         super().__init__(parent)
         self.setObjectName("Toast")
+        self.art = Mascot("done", _ART, _ART, on_dark=True)
         self.text = label()
         self.action = QPushButton()
         self.action.clicked.connect(self._run)
@@ -31,13 +33,16 @@ class Toast(QFrame):
         row = QHBoxLayout(self)
         row.setContentsMargins(16, 4, 4, 4)
         row.setSpacing(8)
+        row.addWidget(self.art)
         row.addWidget(self.text)
         row.addWidget(self.action)
         self._timer = QTimer(self, singleShot=True)
         self._timer.timeout.connect(self._expire)
         self.hide()
 
-    def say(self, text: str, action: str = "", callback=None) -> None:
+    def say(self, text: str, action: str = "", callback=None, done: bool = False) -> None:
+        """`done` adds a cheering Wavi, for a file that is ready."""
+        self.art.setVisible(done)
         self.text.setText(text)
         self.text.setWordWrap(False)
         self.action.setText(action)

@@ -20,7 +20,7 @@ from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import QApplication
 
 from .icon_paths import SITE_PATHS, UI_PATHS
-from .mascot import POSES
+from .mascot import draw_pose
 from .tokens import palette
 
 FONT_FAMILIES = (
@@ -56,10 +56,12 @@ def draw_icon(painter: QPainter, name: str, rect: QRectF, color: str) -> None:
     _renderer(box, ((path, color),)).render(painter, QRectF(rect))
 
 
-def draw_mascot(painter: QPainter, pose: str, rect: QRectF) -> None:
-    ink, ribbon = POSES[pose]
+def draw_mascot(painter: QPainter, pose: str, rect: QRectF, frame: int = 0, inverse: bool = False) -> None:
+    """`inverse` is for a ground in the text colour, such as the short notice."""
     c = colors()
-    _renderer(1000, ((ink, c["text"]), (ribbon, c["mascot"]))).render(painter, QRectF(rect))
+    other = palette("light" if c == palette("dark") else "dark")
+    shades = (c["bg"], other["mascot"]) if inverse else (c["text"], c["mascot"])
+    draw_pose(painter, pose, frame, QRectF(rect), shades)
 
 
 def centered(rect: QRectF, size: float) -> QRectF:

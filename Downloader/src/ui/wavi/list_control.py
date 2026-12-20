@@ -115,7 +115,7 @@ class ListControl(QObject):
         if item.state == "ok":
             self._pictures.after_download(item)
             self._window.reader.read(item)
-            self._window.toast.say(t("toast.done", title=item.title), t("open"), lambda: self._go_to(item))
+            self._window.toast.say(t("toast.done", title=item.title), t("open"), lambda: self._go_to(item), done=True)
 
     def _go_to(self, item: FileItem) -> None:
         self._window.flow.clear()

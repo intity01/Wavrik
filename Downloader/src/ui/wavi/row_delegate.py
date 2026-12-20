@@ -6,7 +6,7 @@ from PyQt6.QtCore import QRect, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
 from PyQt6.QtWidgets import QStyle, QStyledItemDelegate
 
-from src.ui.theme.paint import centered, colors, draw_icon, draw_ribbon, font, rounded
+from src.ui.theme.paint import centered, colors, draw_icon, draw_mascot, draw_ribbon, font, rounded
 
 from .items import FileItem
 from .list_model import ITEM
@@ -57,10 +57,10 @@ class RowDelegate(QStyledItemDelegate):
         painter.setClipPath(rounded(box, 4))
         painter.fillRect(box, QColor(c["border"] if item.state == "read" else ground))
         image = None if item.state == "fail" else picture(item.thumb, layout.thumb.size(), painter.device().devicePixelRatioF())
-        if image:
+        if pose := item.pose(bool(image)):
+            draw_mascot(painter, pose, box.adjusted(7, 2, -7, -2), self.parent().motion.frame_in(layout.thumb, pose))
+        elif image:
             painter.drawPixmap(layout.thumb.topLeft(), image)
-        elif item.state == "fail":
-            draw_icon(painter, "warn", centered(box, 18), c["danger"])
         elif item.state != "read":
             draw_icon(painter, "note" if item.sound else "film", centered(box, 18), c["text_muted"])
         painter.restore()

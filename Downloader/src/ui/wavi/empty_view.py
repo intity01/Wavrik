@@ -5,10 +5,11 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
-from .widgets import Mascot, button, label
+from .motion import Mascot
+from .widgets import button, label
 from .words import t
 
-_ART = 200
+_ART = (200, 112)
 
 
 class EmptyView(QWidget):
@@ -18,7 +19,7 @@ class EmptyView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._searching = False
-        self.art = Mascot("empty", _ART)
+        self.art = Mascot("idle", *_ART)
         self.title = label("", "head")
         self.text = label("")
         self.action = button("", "link", self._run)

@@ -84,6 +84,7 @@ def test_each_part_has_its_own_line_and_progress(make):
     app.updates._set(UpdateState(UpdatePhase.DOWNLOADING, _APP, 66_000_000, 132_000_000))
     engine.updates._set(UpdateState(UpdatePhase.AVAILABLE, _ENGINE))
     first, second = window.news.lines
+    assert not first.art.isHidden() and second.art.isHidden()
     assert first.text.text() == "App v9.0.0, 50% (66.0 of 132.0 MB)"
     assert second.text.text() == "Library: yt-dlp 2027.01.02 is available"
     assert first.text.toolTip() == "Setup.exe"

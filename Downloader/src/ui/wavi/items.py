@@ -56,6 +56,13 @@ class FileItem:
             return Path(self.path).suffix.lower() not in formats.CLIP_EXTS
         return bool(self.tool) or formats.is_sound(self.preset)
 
+    def pose(self, has_picture: bool) -> str:
+        """What Wavi does in the place of the row's picture, or "" for the picture itself."""
+        if self.state == "fail":
+            return "failed"
+        working = self.state == "load" and (self.recipe or (self.converting and not has_picture))
+        return "processing" if working else ""
+
     def file_type(self) -> str:
         if self.path:
             return formats.file_name(self.path, self.height)
