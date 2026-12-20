@@ -117,7 +117,7 @@ class UpdateManager:
         return {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": API_VERSION,
-            "User-Agent": f"MediaDownloaderPRO/{self.currentVersion}",
+            "User-Agent": f"Wavi/{self.currentVersion}",
         }
 
     def _log_warning(self, exc: Exception) -> None:

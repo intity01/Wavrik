@@ -75,7 +75,7 @@ STRINGS_EN: dict[str, str] = {
     "banner.clip_title": "Link detected in clipboard", "banner.clip_add": "Add", "banner.dismiss": "Dismiss",
     "banner.playlist_title": "Playlist found: {title}", "banner.playlist_count": "{count} items can be added to the queue.", "banner.playlist_add_all": "Add all",
     "health.ffmpeg_title": "FFmpeg needs attention", "health.ffmpeg_desc": "Place ffmpeg.exe beside RunApp.bat before downloading audio or merged video.",
-    "upd.available": "Wavrik {version} is available", "upd.downloading": "Downloading {file}",
+    "upd.available": "Wavi {version} is available", "upd.downloading": "Downloading {file}",
     "upd.ready": "{file} is ready to install", "upd.failed": "{file} did not finish downloading",
     "upd.update": "Update", "upd.cancel": "Cancel", "upd.retry": "Try again", "upd.open_folder": "Open folder",
     "set.title": "Settings", "set.subtitle": "Application language, queue concurrency, background behavior, and updates.",

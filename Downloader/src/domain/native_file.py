@@ -22,7 +22,7 @@ def download_file(cancel, request_get, url: str, output_dir: Path, preset: Downl
     output_dir.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
-        with request_get(url, stream=True, timeout=(10, 60), headers={"User-Agent": f"MediaDownloaderPRO/{Config.VERSION}"}) as response:
+        with request_get(url, stream=True, timeout=(10, 60), headers={"User-Agent": f"Wavi/{Config.VERSION}"}) as response:
             _validate_response(response)
             disposition = response.headers.get("content-disposition", "")
             extension = native_extension(url, disposition, response.headers.get("content-type", ""), preset.container)

@@ -54,8 +54,10 @@ def _tools_page(qtbot, config, history) -> AudioToolsInterface:
     return page
 
 
-def test_the_product_is_called_wavrik():
-    assert Config.APP_NAME == "Wavrik"
+def test_the_new_name_keeps_the_old_settings(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr("src.core.config.os.getenv", lambda *_: str(tmp_path))
+    assert Config.APP_NAME == "Wavi"
+    assert Config().appDataDir.name == "Wavrik"
 
 
 def test_key_transposition_and_camelot_codes():

@@ -18,7 +18,7 @@ def create_app():
     app = QApplication(sys.argv)
     app.setApplicationName(Config.APP_NAME)
     app.setApplicationVersion(Config.VERSION)
-    app.setOrganizationName("MediaDownloaderPRO")
+    app.setOrganizationName("Wavrik")
     if sys.platform == "darwin":
         app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, True)
     return app

@@ -1,6 +1,6 @@
-# Contributing to Wavrik
+# Contributing to Wavi
 
-ขอบคุณที่สนใจร่วมพัฒนา Wavrik · Media Downloader PRO — Thanks for helping out! Issues and pull requests in Thai or English are both welcome.
+ขอบคุณที่สนใจร่วมพัฒนา Wavi — Thanks for helping out! Issues and pull requests in Thai or English are both welcome.
 
 ## Before you start
 
@@ -42,6 +42,8 @@ pytest -q
 - By contributing you agree your work is licensed under [GPL-3.0-or-later](LICENSE).
 
 ## Releasing (maintainers)
+
+Version numbers: a small fix or a small change raises the last number (2.6.0 → 2.6.1). A noticeable new feature raises the middle one (2.6.1 → 2.7.0). Small work does not have to wait for the next big version.
 
 1. Bump `VERSION` in `Downloader/src/core/config.py`, `Downloader/pyproject.toml`, the default in `installer.iss` and the placeholder in `.github/ISSUE_TEMPLATE/bug_report.yml`, and add a `## [x.y.z]` section to `CHANGELOG.md`.
 2. Merge to `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.

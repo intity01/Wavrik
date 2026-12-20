@@ -1,4 +1,4 @@
-# Wavrik · Media Downloader PRO
+# Wavi
 
 [![Latest release](https://img.shields.io/github/v/release/intity01/Wavrik)](https://github.com/intity01/Wavrik/releases/latest)
 [![CI](https://github.com/intity01/Wavrik/actions/workflows/ci.yml/badge.svg)](https://github.com/intity01/Wavrik/actions/workflows/ci.yml)
@@ -26,12 +26,12 @@
 2. ดับเบิลคลิกเพื่อติดตั้ง ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ และมี FFmpeg มาให้แล้ว
 3. เปิดจาก Start Menu
 
-ไม่อยากติดตั้ง ให้โหลดไฟล์ `-Windows-x64.zip` แตกไฟล์ แล้วเปิด `MediaDownloaderPRO.exe`
+ไม่อยากติดตั้ง ให้โหลดไฟล์ `-Windows-x64.zip` แตกไฟล์ แล้วเปิด `Wavi.exe` (รุ่นก่อนเปลี่ยนชื่อคือ `MediaDownloaderPRO.exe`)
 
 > Windows SmartScreen อาจเตือน เพราะตัวติดตั้งยังไม่มีลายเซ็นดิจิทัล ให้เทียบ SHA-256 กับไฟล์ `.sha256` ในหน้าเดียวกันก่อน แล้วกด **More info → Run anyway**
 
 ```powershell
-Get-FileHash .\MediaDownloaderPRO-*-Setup.exe -Algorithm SHA256
+Get-FileHash .\*-Setup.exe -Algorithm SHA256
 ```
 
 ## โครงสร้างโฟลเดอร์
@@ -53,7 +53,7 @@ Wavrik/
 ├─ .github/              CI, release และแบบฟอร์มแจ้งปัญหา
 ├─ RunApp.bat            เปิดแอปจาก source
 ├─ build_windows.bat     สร้าง .exe, ตัวติดตั้ง และ zip
-└─ MediaDownloaderPRO.spec, installer.iss
+└─ Wavi.spec, installer.iss
 ```
 
 ## สำหรับนักพัฒนา
@@ -101,6 +101,6 @@ python tools/check_ai_slop.py
 
 ## สิทธิ์ใช้งาน
 
-Wavrik ใช้ [GPL-3.0-or-later](LICENSE) โหลดเฉพาะเนื้อหาที่คุณมีสิทธิ์ใช้ โปรเจกต์นี้ไม่ข้าม DRM และไม่เกี่ยวข้องกับเว็บที่รองรับ
+Wavi ใช้ [GPL-3.0-or-later](LICENSE) โหลดเฉพาะเนื้อหาที่คุณมีสิทธิ์ใช้ โปรเจกต์นี้ไม่ข้าม DRM และไม่เกี่ยวข้องกับเว็บที่รองรับ
 
 ภาพปกในภาพหน้าจอมาจาก *Big Buck Bunny* © Blender Foundation ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))

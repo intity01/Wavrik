@@ -1,12 +1,12 @@
-; Inno Setup script for Wavrik · Media Downloader PRO.
+; Inno Setup script for Wavi.
 ; Build with: iscc /DMyAppVersion=2.5.0 installer.iss  (the release workflow passes the tag version)
-#define MyAppName "Media Downloader PRO"
+#define MyAppName "Wavi"
 #ifndef MyAppVersion
   #define MyAppVersion "2.5.0"
 #endif
 #define MyAppPublisher "Wavrik contributors"
 #define MyAppURL "https://github.com/intity01/Wavrik"
-#define MyAppExeName "MediaDownloaderPRO.exe"
+#define MyAppExeName "Wavi.exe"
 
 [Setup]
 AppId={{E68A8D2A-0A7E-4F3D-9457-4E6ACD84BF22}
@@ -16,7 +16,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\MediaDownloaderPRO
+DefaultDirName={autopf}\Wavi
 DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -28,7 +28,7 @@ VersionInfoVersion={#MyAppVersion}
 LicenseFile=LICENSE
 InfoAfterFile=THIRD_PARTY_NOTICES.md
 OutputDir=dist
-OutputBaseFilename=MediaDownloaderPRO-v{#MyAppVersion}-Setup
+OutputBaseFilename=Wavi-v{#MyAppVersion}-Setup
 SetupIconFile=Downloader\src\core\app.ico
 Compression=lzma2/max
 SolidCompression=yes
@@ -43,8 +43,14 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+; Up to 2.5.0 the app was called Media Downloader PRO. The same AppId means an update goes into the same folder.
+[InstallDelete]
+Type: files; Name: "{app}\MediaDownloaderPRO.exe"
+Type: files; Name: "{autoprograms}\Media Downloader PRO.lnk"
+Type: files; Name: "{autodesktop}\Media Downloader PRO.lnk"
+
 [Files]
-Source: "dist\MediaDownloaderPRO\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\Wavi\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Downloader\src\core\app.ico"; DestDir: "{app}\src\core"; Flags: ignoreversion
 
 [Icons]

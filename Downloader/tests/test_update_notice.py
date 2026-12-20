@@ -11,7 +11,7 @@ from src.core.updater_download import UpdateError
 from src.domain.utils import friendly_error
 from src.ui.update_controller import UpdateController
 
-_FILE = "MediaDownloaderPRO-v9.9.9-Setup.exe"
+_FILE = "Wavi-v9.9.9-Setup.exe"
 _RELEASE = "https://github.com/intity01/Wavrik/releases"
 _VERIFIED = UpdateInfo("9.9.9", "", _RELEASE, True, ReleaseAsset(_FILE, _RELEASE, 128_400_000, "a" * 64))
 _UNVERIFIED = UpdateInfo("9.9.9", "", _RELEASE, False)
