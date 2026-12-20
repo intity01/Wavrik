@@ -52,6 +52,9 @@ DARK = {
 BADGE_BACKGROUND = "#171315"
 BADGE_TEXT = "#FFFFFF"
 
+# The app icon, the same in both themes: assets/icon/wavrik.svg.
+BRAND = {"tile": "#D9497F", "ink": "#0E1116", "eye": "#FFFFFF"}
+
 # Camelot wheel position 1..12 -> hue. The same hue marks the minor (A) and major (B) key at that position.
 KEY_HUES = (
     "#2BB3A3", "#3BAA5C", "#7DB63A", "#C9B227", "#E39A2A", "#E5713A",

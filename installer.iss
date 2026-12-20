@@ -22,6 +22,8 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 CloseApplications=yes
+; Tells Explorer to read icons again, so an update does not leave the old icon on shortcuts.
+ChangesAssociations=yes
 VersionInfoVersion={#MyAppVersion}
 LicenseFile=LICENSE
 InfoAfterFile=THIRD_PARTY_NOTICES.md
