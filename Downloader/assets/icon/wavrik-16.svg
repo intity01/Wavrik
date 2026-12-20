@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Wavi, placed pixel by pixel for 16 px</title>
+  <clipPath id="tile"><path transform="scale(0.016)" d="M230 0H770C930 0 1000 70 1000 230V770C1000 930 930 1000 770 1000H230C70 1000 0 930 0 770V230C0 70 70 0 230 0Z"/></clipPath>
+  <g clip-path="url(#tile)">
+    <path fill="#D9497F" d="M0 0H16V16H0Z"/>
+    <rect x="1" y="2" width="2" height="2" fill="#0E1116"/>
+    <rect x="13" y="2" width="2" height="2" fill="#0E1116"/>
+    <rect x="1" y="4" width="3" height="1" fill="#0E1116"/>
+    <rect x="7" y="4" width="2" height="4" fill="#0E1116"/>
+    <rect x="12" y="4" width="3" height="1" fill="#0E1116"/>
+    <rect x="2" y="5" width="2" height="3" fill="#0E1116"/>
+    <rect x="5" y="5" width="1" height="3" fill="#0E1116"/>
+    <rect x="10" y="5" width="1" height="3" fill="#0E1116"/>
+    <rect x="12" y="5" width="2" height="3" fill="#0E1116"/>
+    <rect x="3" y="8" width="10" height="1" fill="#0E1116"/>
+    <rect x="2" y="9" width="12" height="1" fill="#0E1116"/>
+    <rect x="2" y="10" width="1" height="4" fill="#0E1116"/>
+    <rect x="3" y="10" width="4" height="1" fill="#FFFFFF"/>
+    <rect x="7" y="10" width="2" height="4" fill="#0E1116"/>
+    <rect x="9" y="10" width="4" height="1" fill="#FFFFFF"/>
+    <rect x="13" y="10" width="1" height="4" fill="#0E1116"/>
+    <rect x="3" y="11" width="1" height="2" fill="#FFFFFF"/>
+    <rect x="4" y="11" width="2" height="2" fill="#0E1116"/>
+    <rect x="6" y="11" width="1" height="2" fill="#FFFFFF"/>
+    <rect x="9" y="11" width="1" height="2" fill="#FFFFFF"/>
+    <rect x="10" y="11" width="2" height="2" fill="#0E1116"/>
+    <rect x="12" y="11" width="1" height="2" fill="#FFFFFF"/>
+    <rect x="3" y="13" width="4" height="1" fill="#FFFFFF"/>
+    <rect x="9" y="13" width="4" height="1" fill="#FFFFFF"/>
+    <rect x="2" y="14" width="12" height="2" fill="#0E1116"/>
+  </g>
+</svg>

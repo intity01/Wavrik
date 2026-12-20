@@ -5,9 +5,12 @@ from __future__ import annotations
 import subprocess
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QSystemTrayIcon
+from PyQt6.QtWidgets import QMenu, QSystemTrayIcon
+
+_ICON = Path(__file__).parents[2] / "core" / "app.ico"
 
 
 def escape_applescript(text: str) -> str:
@@ -44,9 +47,7 @@ class SystemTrayIcon:
     def start(self) -> None:
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
-        app = QApplication.instance()
-        icon = app.style().standardIcon(QStyle.StandardPixmap.SP_ArrowDown) if app else QIcon()
-        self._tray = QSystemTrayIcon(icon)
+        self._tray = QSystemTrayIcon(QIcon(str(_ICON)))
         self._tray.setToolTip(self.appName)
         menu = QMenu()
         show_action = menu.addAction("Show window")

@@ -3,39 +3,26 @@
 from __future__ import annotations
 
 import sys
+from importlib import import_module
 from pathlib import Path
 
-from src.core import engine_loader
 from src.core.config import Config
-from src.core.engine_updater import EngineUpdater
 from src.core.logger import Logger
 from src.core.runtime import application_root, find_deno, find_ffmpeg, resource_root
-from src.core.updater import UpdateManager
-from src.domain.media_downloader import MediaDownloader
-from src.services.history_manager import HistoryManager
+
+_LATER = {  # Imported on first use: they are slow, and the first picture should not wait for them.
+    "TrayIcon": "src.core.tray",
+    "UpdateManager": "src.core.updater",
+    "MediaDownloader": "src.domain.media_downloader",
+    "HistoryManager": "src.services.history_manager",
+    "WindowDependencies": "src.ui.window_setup",
+}
 
 
 def __getattr__(name: str):
-    if name == "TrayIcon":
-        from src.core.tray import TrayIcon
-        return TrayIcon
-    if name == "WindowDependencies":
-        from src.ui.window_setup import WindowDependencies
-        return WindowDependencies
+    if name in _LATER:
+        return getattr(import_module(_LATER[name]), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
-def _create_app():
-    from PyQt6.QtCore import Qt
-    from PyQt6.QtWidgets import QApplication
-
-    app = QApplication(sys.argv)
-    app.setApplicationName(Config.APP_NAME)
-    app.setApplicationVersion(Config.VERSION)
-    app.setOrganizationName("MediaDownloaderPRO")
-    if sys.platform == "darwin":
-        app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, True)
-    return app
 
 
 def _find_asset(rel_path: str) -> Path | None:
@@ -68,9 +55,9 @@ def _test_startup() -> int:
     logger = Logger(logDir=config.appDataDir / "logs")
     try:
         tray = _mod_attr("TrayIcon")()
-        downloader = MediaDownloader(logger, config)
-        updater = UpdateManager(Config.VERSION, Config.GITHUB_REPO, logger)
-        history = HistoryManager(config, logger)
+        downloader = _mod_attr("MediaDownloader")(logger, config)
+        updater = _mod_attr("UpdateManager")(Config.VERSION, Config.GITHUB_REPO, logger)
+        history = _mod_attr("HistoryManager")(config, logger)
         _mod_attr("WindowDependencies")(
             config=config, logger=logger, downloader=downloader,
             updater=updater, tray=tray, history=history,
@@ -113,37 +100,9 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if (cli_code := _handle_cli(args)) is not None:
         return cli_code
-    config = Config()
-    if (engine_code := engine_loader.begin(args, config.appDataDir)) is not None:
-        return engine_code
-    from src.core.crash_handler import install_crash_handler
-    from src.ui.wavi.window import WaviWindow
+    from src.launch import run
 
-    app = _create_app()
-    logger = Logger(logDir=config.appDataDir / "logs")
-    install_crash_handler(logger)
-    tray = _mod_attr("TrayIcon")()
-    tray.start()
-    deps = _mod_attr("WindowDependencies")(
-        config=config, logger=logger,
-        downloader=MediaDownloader(logger, config),
-        updater=UpdateManager(Config.VERSION, Config.GITHUB_REPO, logger),
-        tray=tray, history=HistoryManager(config, logger),
-        engine=EngineUpdater(config, engine_loader.current_version()),
-    )
-    window = WaviWindow(deps)
-    tray.setCallbacks(window.show, app.quit)
-    app.aboutToQuit.connect(lambda: _cleanup_before_quit(window, tray))
-    window.show()
-    return app.exec()
-
-
-def _cleanup_before_quit(window, tray) -> None:
-    """Perform unified cleanup before application quits."""
-    from PyQt6.QtCore import QThreadPool
-    window.cleanup()
-    QThreadPool.globalInstance().waitForDone(3000)  # A job that answers after Qt is gone raises an error.
-    tray.stop()
+    return run(args)
 
 
 if __name__ == "__main__":

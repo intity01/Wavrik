@@ -60,7 +60,7 @@ _ENGINES = {"auto", "cobalt", "native", "yt-dlp"}
 class Config:
     """Load, validate, and save user settings."""
 
-    VERSION = "2.4.0"
+    VERSION = "2.5.0"
     APP_NAME = "Wavrik"
     # Set to the public owner/repository slug as part of the release process.
     GITHUB_REPO = "intity01/Wavrik"

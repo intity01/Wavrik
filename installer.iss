@@ -1,8 +1,8 @@
 ; Inno Setup script for Wavrik · Media Downloader PRO.
-; Build with: iscc /DMyAppVersion=2.4.0 installer.iss  (the release workflow passes the tag version)
+; Build with: iscc /DMyAppVersion=2.5.0 installer.iss  (the release workflow passes the tag version)
 #define MyAppName "Media Downloader PRO"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.4.0"
+  #define MyAppVersion "2.5.0"
 #endif
 #define MyAppPublisher "Wavrik contributors"
 #define MyAppURL "https://github.com/intity01/Wavrik"
@@ -22,6 +22,8 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 CloseApplications=yes
+; Tells Explorer to read icons again, so an update does not leave the old icon on shortcuts.
+ChangesAssociations=yes
 VersionInfoVersion={#MyAppVersion}
 LicenseFile=LICENSE
 InfoAfterFile=THIRD_PARTY_NOTICES.md
