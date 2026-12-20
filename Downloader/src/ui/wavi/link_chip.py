@@ -6,6 +6,7 @@ from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QWidget
 
+from src.core.windows_shell import motion_allowed
 from src.domain.link_check import short_link
 from src.ui.theme.paint import colors, icon
 
@@ -31,7 +32,8 @@ class Dots(QWidget):
         self.update()
 
     def showEvent(self, event) -> None:
-        self._timer.start()
+        if motion_allowed():
+            self._timer.start()
         super().showEvent(event)
 
     def hideEvent(self, event) -> None:

@@ -6,11 +6,13 @@ from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from src.core.update_models import UpdatePhase
 
+from .motion import Mascot
 from .parts import Part
 from .widgets import button, icon_button, label
 from .words import t
 
 _HEIGHT = 36
+_ART = 32
 
 
 class _Line(QWidget):
@@ -18,6 +20,7 @@ class _Line(QWidget):
         super().__init__()
         self._part = part
         self.setFixedHeight(_HEIGHT)
+        self.art = Mascot("update", _ART, _ART)
         self.text = label("", "small")
         self.action = button("", "link", lambda: part.notice().run())
         self.close_button = icon_button("x", t("up.hide"), part.hide)
@@ -25,7 +28,7 @@ class _Line(QWidget):
         row.setContentsMargins(24, 0, 16, 0)
         row.setSpacing(8)
         row.addStretch(1)
-        for widget in (self.text, self.action, self.close_button):
+        for widget in (self.art, self.text, self.action, self.close_button):
             row.addWidget(widget)
 
     def redraw(self) -> None:
@@ -33,6 +36,7 @@ class _Line(QWidget):
         if not self._part.is_news():
             return
         notice, state = self._part.notice(), self._part.state
+        self.art.set_pose("failed" if state.phase == UpdatePhase.FAILED else "update")
         self.text.setText(notice.text)
         self.text.setToolTip(state.file_name)
         self.action.setText(notice.action)
@@ -65,4 +69,7 @@ class UpdateStrip(QWidget):
     def redraw(self) -> None:
         for line in self.lines:
             line.redraw()
-        self.setVisible(any(not line.isHidden() for line in self.lines))
+        shown = [line for line in self.lines if not line.isHidden()]
+        for line in shown:
+            line.art.setVisible(line is shown[0])  # One Wavi is enough when both have news.
+        self.setVisible(bool(shown))

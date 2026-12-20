@@ -33,6 +33,7 @@ a = Analysis(
     datas=[
         (str(downloader / "src" / "core" / "app.ico"), "src/core"),
         (str(downloader / "src" / "ui" / "theme" / "fonts" / "Inter.ttf"), "src/ui/theme/fonts"),
+        (str(downloader / "src" / "ui" / "theme" / "wavi"), "src/ui/theme/wavi"),
         (str(root / "LICENSE"), "."),
         (str(root / "THIRD_PARTY_NOTICES.md"), "."),
         *collect_data_files("yt_dlp_ejs"),
