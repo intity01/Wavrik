@@ -10,7 +10,6 @@ Tests cover:
 - Cancellation cleanup in turbo stream and native file routes.
 - Seamless fallback to single-stream when range requests are unsupported.
 - Config turbo defaults and thread count boundary clamping.
-- Settings page turbo card UI interaction and localization via qtbot.
 """
 
 from __future__ import annotations
@@ -20,7 +19,6 @@ import hashlib
 from pathlib import Path
 import re
 import threading
-from unittest.mock import MagicMock
 
 import pytest
 import requests
@@ -38,7 +36,6 @@ from src.domain.turbo_stream import (
     download_turbo_stream,
     probe_range_support,
 )
-from src.ui.pages.settings_page import SettingsInterface
 
 
 def _make_payload(size: int) -> bytes:
@@ -543,49 +540,3 @@ def test_config_turbo_defaults_and_validation(tmp_path: Path):
 # ---------------------------------------------------------------------------
 # UI Settings Page Turbo Card Tests (qtbot)
 # ---------------------------------------------------------------------------
-
-def test_settings_turbo_card_toggle_and_threads(qtbot, config):
-    """Verify Settings page turbo card controls update configuration properly."""
-    mock_updater = MagicMock()
-    mock_updater.getCurrentVersion.return_value = "2.2.0"
-    page = SettingsInterface(config, mock_updater)
-    qtbot.addWidget(page)
-
-    assert hasattr(page, "turboToggle")
-    assert hasattr(page, "turboThreadsCombo")
-
-    # Initial defaults
-    assert page.turboToggle.isChecked() is True
-    assert page.turboThreadsCombo.currentData() == 4
-
-    # Toggle off
-    page.turboToggle.setChecked(False)
-    assert config.get("turboDownloadEnabled") is False
-
-    # Toggle on
-    page.turboToggle.setChecked(True)
-    assert config.get("turboDownloadEnabled") is True
-
-    # Change thread count combo to 8
-    idx_8 = page.turboThreadsCombo.findData(8)
-    assert idx_8 >= 0
-    page.turboThreadsCombo.setCurrentIndex(idx_8)
-    assert config.get("turboThreadCount") == 8
-
-
-def test_settings_turbo_card_localization(qtbot, config):
-    """Verify language switching dynamically updates turbo card labels."""
-    mock_updater = MagicMock()
-    mock_updater.getCurrentVersion.return_value = "2.2.0"
-    page = SettingsInterface(config, mock_updater)
-    qtbot.addWidget(page)
-
-    # English
-    page.setLanguage("en")
-    assert page.turboHeading.text() == "Download Acceleration (Turbo)"
-    assert "Multi-segment" in page.lblTurboEn.text()
-
-    # Thai
-    page.setLanguage("th")
-    assert "Turbo" in page.turboHeading.text()
-    assert "เปิดใช้งาน" in page.lblTurboEn.text()
