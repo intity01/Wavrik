@@ -20,6 +20,20 @@ python -m pip install -r Downloader/requirements-dev.txt
 
 Put `ffmpeg.exe` (and optionally `rubberband.exe` + `sndfile.dll`) in the repository root, then run the app with `RunApp.bat` or `cd Downloader; python main.py`.
 
+To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run `.\build_windows.bat` in the repository root. The result is in `dist\`.
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `Downloader/src/core` | Settings, updates and sign-in |
+| `Downloader/src/domain` | Link checks and downloads |
+| `Downloader/src/services` | Sound tools and history |
+| `Downloader/src/ui/wavi` | The main window |
+| `Downloader/src/ui/splash`, `theme` | The opening picture; colours, fonts and the mascot |
+| `Downloader/tests`, `tools` | Tests; rule checks and the icon builder |
+| `docs` | Project rules, design, and how sign-in and updates work |
+
 ## Quality gates
 
 Every PR must pass the same checks as CI:
@@ -38,6 +52,7 @@ pytest -q
 - Keep a PR focused on one change; add or update tests for behaviour changes.
 - UI text goes through `src/ui/i18n_en.py` **and** `src/ui/i18n_th.py` — no mixed-language strings.
 - `src/domain` and `src/services` must not import from `src/ui`.
+- Keep `README.md` (English) and `README.th.md` (Thai) saying the same things.
 - Add a line under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) for user-visible changes.
 - By contributing you agree your work is licensed under [GPL-3.0-or-later](LICENSE).
 

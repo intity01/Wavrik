@@ -19,9 +19,10 @@ def test_version_bump_consistency():
     repo_root = Path(__file__).resolve().parents[2]
     with open(repo_root / "Downloader" / "pyproject.toml", "rb") as f:
         assert tomllib.load(f)["project"]["version"] == Config.VERSION
-    readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
-    assert "/Wavrik/releases/latest" in readme_text
-    assert Config.VERSION not in readme_text, "the README links to the latest release instead of naming one"
+    for name in ("README.md", "README.th.md"):
+        readme_text = (repo_root / name).read_text(encoding="utf-8")
+        assert "/Wavrik/releases/latest" in readme_text
+        assert Config.VERSION not in readme_text, f"{name} links to the latest release instead of naming one"
     bug_report = (repo_root / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml").read_text(encoding="utf-8")
     assert f'placeholder: "{Config.VERSION}"' in bug_report
     changelog = (repo_root / "CHANGELOG.md").read_text(encoding="utf-8")
