@@ -61,7 +61,8 @@ class Config:
     """Load, validate, and save user settings."""
 
     VERSION = "2.5.0"
-    APP_NAME = "Wavrik"
+    APP_NAME = "Wavi"
+    DATA_FOLDER = "Wavrik"  # Holds everyone's settings and history, so it keeps the older name.
     # Set to the public owner/repository slug as part of the release process.
     GITHUB_REPO = "intity01/Wavrik"
 
@@ -77,7 +78,7 @@ class Config:
         base = Path(os.getenv("APPDATA", Path.home() / "AppData" / "Roaming")) if os.name == "nt" else (
             Path.home() / ("Library/Application Support" if sys.platform == "darwin" else ".config")
         )
-        (path := base / self.APP_NAME).mkdir(parents=True, exist_ok=True)
+        (path := base / self.DATA_FOLDER).mkdir(parents=True, exist_ok=True)
         return path
 
     def _load_settings(self) -> dict[str, Any]:

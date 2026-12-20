@@ -56,12 +56,12 @@ jobs:
           pytest -q
 
       - name: Build application
-        run: pyinstaller --noconfirm --clean MediaDownloaderPRO.spec
+        run: pyinstaller --noconfirm --clean Wavi.spec
 
       - name: Smoke-test the frozen build
         shell: pwsh
         run: |
-          $p = Start-Process "dist/MediaDownloaderPRO/MediaDownloaderPRO.exe" -ArgumentList "--test-startup" -Wait -PassThru
+          $p = Start-Process "dist/Wavi/Wavi.exe" -ArgumentList "--test-startup" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Frozen build failed --test-startup (exit $($p.ExitCode))." }
 
       - name: Build installer and portable zip
@@ -74,8 +74,8 @@ jobs:
           $v = "${{ steps.meta.outputs.version }}"
           & $iscc "/DMyAppVersion=$v" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed." }
-          Compress-Archive -Path "dist/MediaDownloaderPRO/*" -DestinationPath "dist/MediaDownloaderPRO-v$v-Windows-x64.zip" -Force
-          foreach ($a in "dist/MediaDownloaderPRO-v$v-Setup.exe", "dist/MediaDownloaderPRO-v$v-Windows-x64.zip") {
+          Compress-Archive -Path "dist/Wavi/*" -DestinationPath "dist/Wavi-v$v-Windows-x64.zip" -Force
+          foreach ($a in "dist/Wavi-v$v-Setup.exe", "dist/Wavi-v$v-Windows-x64.zip") {
             if (-not (Test-Path $a)) { throw "Missing release asset $a" }
             (Get-FileHash $a -Algorithm SHA256).Hash.ToLower() | Out-File "$a.sha256" -Encoding ascii
           }
@@ -83,22 +83,46 @@ jobs:
       - name: Install, start and uninstall
         shell: pwsh
         run: |
-          $setup = "dist/MediaDownloaderPRO-v${{ steps.meta.outputs.version }}-Setup.exe"
+          $setup = "dist/Wavi-v${{ steps.meta.outputs.version }}-Setup.exe"
           $dir = Join-Path $env:RUNNER_TEMP "installed app"
           $p = Start-Process $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=`"$dir`"" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Setup failed (exit $($p.ExitCode))." }
-          $p = Start-Process "$dir/MediaDownloaderPRO.exe" -ArgumentList "--test-startup" -Wait -PassThru
+          $p = Start-Process "$dir/Wavi.exe" -ArgumentList "--test-startup" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "The installed app failed --test-startup (exit $($p.ExitCode))." }
           $p = Start-Process "$dir/unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Uninstall failed (exit $($p.ExitCode))." }
-          for ($i = 0; $i -lt 20 -and (Test-Path "$dir/MediaDownloaderPRO.exe"); $i++) { Start-Sleep 1 }
-          if (Test-Path "$dir/MediaDownloaderPRO.exe") { throw "Uninstall left the app behind." }
+          for ($i = 0; $i -lt 20 -and (Test-Path "$dir/Wavi.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$dir/Wavi.exe") { throw "Uninstall left the app behind." }
           Write-Host "Installed, started and uninstalled."
+
+      - name: Update an installation of 2.5.0, the last version under the old name
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v2.5.0 --pattern "*-Setup.exe" --dir old
+          $quiet = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER"
+          $dir = Join-Path $env:RUNNER_TEMP "updated app"
+          $links = [Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop")
+          $p = Start-Process (Get-Item old/*.exe) -ArgumentList "$quiet /TASKS=desktopicon /DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The 2.5.0 setup failed (exit $($p.ExitCode))." }
+          foreach ($l in $links) { if (-not (Test-Path "$l/Media Downloader PRO.lnk")) { throw "2.5.0 made no shortcut in $l." } }
+          $p = Start-Process "dist/Wavi-v${{ steps.meta.outputs.version }}-Setup.exe" -ArgumentList $quiet -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The update failed (exit $($p.ExitCode))." }
+          if (Test-Path "$dir/MediaDownloaderPRO.exe") { throw "The update left the old program behind." }
+          foreach ($l in $links) {
+            if (Test-Path "$l/Media Downloader PRO.lnk") { throw "The update left an old shortcut in $l." }
+            $target = (New-Object -ComObject WScript.Shell).CreateShortcut("$l\Wavi.lnk").TargetPath
+            if ($target -ne "$dir\Wavi.exe") { throw "The shortcut in $l opens '$target'." }
+          }
+          $p = Start-Process "$dir/Wavi.exe" -ArgumentList "--test-startup" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The updated app failed --test-startup (exit $($p.ExitCode))." }
+          Write-Host "Updated from 2.5.0: one program, working shortcuts."
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: MediaDownloaderPRO-v${{ steps.meta.outputs.version }}
+          name: Wavi-v${{ steps.meta.outputs.version }}
           path: |
             dist/*.exe
             dist/*.zip
@@ -115,6 +139,6 @@ jobs:
           $section = (Get-Content CHANGELOG.md -Raw) -split "(?m)^## " | Where-Object { $_.StartsWith("[$v]") } | Select-Object -First 1
           if ($section) { ($section -replace "^\[[^\n]*\n", "").Trim() | Out-File $notes -Encoding utf8 } else { "See CHANGELOG.md" | Out-File $notes -Encoding utf8 }
           gh release create "${{ github.ref_name }}" `
-            "dist/MediaDownloaderPRO-v$v-Setup.exe" "dist/MediaDownloaderPRO-v$v-Setup.exe.sha256" `
-            "dist/MediaDownloaderPRO-v$v-Windows-x64.zip" "dist/MediaDownloaderPRO-v$v-Windows-x64.zip.sha256" `
-            --title "Wavrik · Media Downloader PRO v$v" --notes-file $notes --verify-tag
+            "dist/Wavi-v$v-Setup.exe" "dist/Wavi-v$v-Setup.exe.sha256" `
+            "dist/Wavi-v$v-Windows-x64.zip" "dist/Wavi-v$v-Windows-x64.zip.sha256" `
+            --title "Wavi v$v" --notes-file $notes --verify-tag

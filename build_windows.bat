@@ -58,10 +58,10 @@ python Downloader\tools\check_ai_slop.py || exit /b 1
 python -m pytest -q Downloader\tests || exit /b 1
 
 echo [4/6] Building standalone executable with PyInstaller...
-".build-venv\Scripts\pyinstaller.exe" --noconfirm --clean MediaDownloaderPRO.spec || exit /b 1
+".build-venv\Scripts\pyinstaller.exe" --noconfirm --clean Wavi.spec || exit /b 1
 
 echo [5/6] Creating release archives and SHA-256 checksums...
-powershell -NoProfile -Command "$zip = 'dist\MediaDownloaderPRO-v%APP_VERSION%-Windows-x64.zip'; $sha = 'dist\MediaDownloaderPRO-v%APP_VERSION%-Windows-x64.zip.sha256'; Compress-Archive -Path 'dist\MediaDownloaderPRO\*' -DestinationPath $zip -Force; (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower() | Out-File -FilePath $sha -Encoding ascii" || exit /b 1
+powershell -NoProfile -Command "$zip = 'dist\Wavi-v%APP_VERSION%-Windows-x64.zip'; $sha = 'dist\Wavi-v%APP_VERSION%-Windows-x64.zip.sha256'; Compress-Archive -Path 'dist\Wavi\*' -DestinationPath $zip -Force; (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower() | Out-File -FilePath $sha -Encoding ascii" || exit /b 1
 
 set "ISCC_EXE="
 where iscc >nul 2>nul
@@ -78,20 +78,20 @@ if not defined ISCC_EXE (
 if defined ISCC_EXE (
     echo Compiling Inno Setup installer...
     "%ISCC_EXE%" "/DMyAppVersion=%APP_VERSION%" installer.iss || exit /b 1
-    powershell -NoProfile -Command "$inst = 'dist\MediaDownloaderPRO-v%APP_VERSION%-Setup.exe'; $sha = 'dist\MediaDownloaderPRO-v%APP_VERSION%-Setup.exe.sha256'; (Get-FileHash -Path $inst -Algorithm SHA256).Hash.ToLower() | Out-File -FilePath $sha -Encoding ascii" || exit /b 1
+    powershell -NoProfile -Command "$inst = 'dist\Wavi-v%APP_VERSION%-Setup.exe'; $sha = 'dist\Wavi-v%APP_VERSION%-Setup.exe.sha256'; (Get-FileHash -Path $inst -Algorithm SHA256).Hash.ToLower() | Out-File -FilePath $sha -Encoding ascii" || exit /b 1
 )
 
 echo [6/6] Executing smoke test on standalone binary...
-"dist\MediaDownloaderPRO\MediaDownloaderPRO.exe" --test-startup || exit /b 1
+"dist\Wavi\Wavi.exe" --test-startup || exit /b 1
 
 echo ========================================================
 echo Release build and automated verification successful!
-echo Binary:    dist\MediaDownloaderPRO\MediaDownloaderPRO.exe
-echo Package:   dist\MediaDownloaderPRO-v%APP_VERSION%-Windows-x64.zip
-echo Checksum:  dist\MediaDownloaderPRO-v%APP_VERSION%-Windows-x64.zip.sha256
+echo Binary:    dist\Wavi\Wavi.exe
+echo Package:   dist\Wavi-v%APP_VERSION%-Windows-x64.zip
+echo Checksum:  dist\Wavi-v%APP_VERSION%-Windows-x64.zip.sha256
 if defined ISCC_EXE (
-    echo Installer: dist\MediaDownloaderPRO-v%APP_VERSION%-Setup.exe
-    echo Checksum:  dist\MediaDownloaderPRO-v%APP_VERSION%-Setup.exe.sha256
+    echo Installer: dist\Wavi-v%APP_VERSION%-Setup.exe
+    echo Checksum:  dist\Wavi-v%APP_VERSION%-Setup.exe.sha256
 )
 echo ========================================================
 endlocal

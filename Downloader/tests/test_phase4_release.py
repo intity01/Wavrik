@@ -19,9 +19,10 @@ def test_version_bump_consistency():
     repo_root = Path(__file__).resolve().parents[2]
     with open(repo_root / "Downloader" / "pyproject.toml", "rb") as f:
         assert tomllib.load(f)["project"]["version"] == Config.VERSION
-    readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
-    assert "/Wavrik/releases/latest" in readme_text
-    assert Config.VERSION not in readme_text, "the README links to the latest release instead of naming one"
+    for name in ("README.md", "README.th.md"):
+        readme_text = (repo_root / name).read_text(encoding="utf-8")
+        assert "/Wavrik/releases/latest" in readme_text
+        assert Config.VERSION not in readme_text, f"{name} links to the latest release instead of naming one"
     bug_report = (repo_root / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml").read_text(encoding="utf-8")
     assert f'placeholder: "{Config.VERSION}"' in bug_report
     changelog = (repo_root / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -35,11 +36,14 @@ def test_installer_iss_specification():
 
     iss_text = iss_path.read_text(encoding="utf-8")
     assert f'#define MyAppVersion "{Config.VERSION}"' in iss_text
-    assert "OutputBaseFilename=MediaDownloaderPRO-v{#MyAppVersion}-Setup" in iss_text
+    assert "OutputBaseFilename=Wavi-v{#MyAppVersion}-Setup" in iss_text
     assert "SetupIconFile=Downloader\\src\\core\\app.ico" in iss_text
     assert 'Name: "{autoprograms}\\{#MyAppName}"' in iss_text
     assert 'Name: "{autodesktop}\\{#MyAppName}"' in iss_text
     assert 'WorkingDir: "{app}"' in iss_text
+    assert "{{E68A8D2A-0A7E-4F3D-9457-4E6ACD84BF22}" in iss_text, "another AppId would install a second copy"
+    for left in ("{app}\\MediaDownloaderPRO.exe", "{autoprograms}\\Media Downloader PRO.lnk", "{autodesktop}\\Media Downloader PRO.lnk"):
+        assert f'Type: files; Name: "{left}"' in iss_text
     assert "UninstallDisplayIcon={app}\\{#MyAppExeName}" in iss_text
     assert "UninstallDisplayName={#MyAppName} v{#MyAppVersion}" in iss_text
 
@@ -53,8 +57,8 @@ def test_github_actions_release_workflow():
     text = (repo_root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "./.github/actions/setup-ffmpeg" in text
     assert "does not match Config.VERSION" in text
-    assert "MediaDownloaderPRO-v$v-Windows-x64.zip" in text
-    assert "MediaDownloaderPRO-v$v-Setup.exe" in text
+    assert "Wavi-v$v-Windows-x64.zip" in text
+    assert "Wavi-v$v-Setup.exe" in text
     assert "ISCC.exe" in text
     assert "gh release create" in text
 
@@ -83,7 +87,7 @@ def test_native_file_user_agent_uses_config_version(tmp_path: Path):
     )
     res = download_file(lambda: False, mock_get, "https://example.com/audio.mp3", tmp_path, preset, None)
     assert not res.success
-    assert captured_headers.get("User-Agent") == f"MediaDownloaderPRO/{Config.VERSION}"
+    assert captured_headers.get("User-Agent") == f"Wavi/{Config.VERSION}"
 
 
 def test_separator_availability_and_service_error(tmp_path: Path):

@@ -101,13 +101,13 @@ def test_lazy_imports_media_downloader_and_cli(monkeypatch):
 
 
 def test_requirements_and_spec_numpy_declaration():
-    """Verify numpy dependency is locked in requirements.txt and MediaDownloaderPRO.spec."""
+    """Verify numpy dependency is locked in requirements.txt and Wavi.spec."""
     req_path = Path(__file__).resolve().parents[2] / "requirements.txt"
     assert req_path.is_file()
     req_text = req_path.read_text(encoding="utf-8")
     assert "numpy>=2.0,<3" in req_text
 
-    spec_path = Path(__file__).resolve().parents[2] / "MediaDownloaderPRO.spec"
+    spec_path = Path(__file__).resolve().parents[2] / "Wavi.spec"
     assert spec_path.is_file()
     spec_text = spec_path.read_text(encoding="utf-8")
     assert "numpy" in spec_text

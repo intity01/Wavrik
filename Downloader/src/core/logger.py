@@ -13,10 +13,10 @@ class Logger:
     """Small facade over Python logging."""
 
     def __init__(self, logDir: Path | None = None, logLevel: str = "INFO"):
-        self.logDir = logDir or Path.home() / ".MediaDownloaderPRO" / "logs"
+        self.logDir = logDir or Path.home() / ".Wavrik" / "logs"
         self.logDir.mkdir(parents=True, exist_ok=True)
         self.logFile = self.logDir / f"mdpro_{datetime.now(UTC):%Y%m%d}.log"
-        self.logger = logging.getLogger(f"MediaDownloaderPRO:{self.logDir}")
+        self.logger = logging.getLogger(f"Wavi:{self.logDir}")
         self.logger.propagate = False
         self.setLevel(logLevel)
         if not self.logger.handlers:

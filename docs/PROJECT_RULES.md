@@ -1,4 +1,4 @@
-# PROJECT_RULES.md — Wavrik · Media Downloader PRO
+# PROJECT_RULES.md — Wavi
 
 ปรับให้ตรงกับแอปรุ่น 2.5.0 (หน้าต่าง Wavi) หน้าตาของแต่ละส่วนอยู่ใน [DESIGN.md](DESIGN.md)
 

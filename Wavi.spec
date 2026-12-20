@@ -1,4 +1,4 @@
-# Run on Windows with: pyinstaller --noconfirm MediaDownloaderPRO.spec
+# Run on Windows with: pyinstaller --noconfirm Wavi.spec
 import shutil
 import sys
 from pathlib import Path
@@ -48,8 +48,8 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="MediaDownloaderPRO",
+    name="Wavi",
     icon=str(downloader / "src" / "core" / "app.ico"),
     console=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="MediaDownloaderPRO")
+coll = COLLECT(exe, a.binaries, a.datas, name="Wavi")

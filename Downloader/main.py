@@ -88,7 +88,7 @@ def _handle_cli(args: list[str]) -> int | None:
         return 0
     if "--help" in args or "-h" in args:
         if sys.stdout is not None:
-            sys.stdout.write("usage: MediaDownloaderPRO [--version] [--test-startup] [--help]\n")
+            sys.stdout.write("usage: Wavi [--version] [--test-startup] [--help]\n")
             sys.stdout.flush()
         return 0
     if "--test-startup" in args:

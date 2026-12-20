@@ -75,7 +75,7 @@ STRINGS_TH: dict[str, str] = {
     "banner.clip_title": "ตรวจพบลำดับลิงก์ในคลิปบอร์ด", "banner.clip_add": "เพิ่มลงคิว", "banner.dismiss": "ปิดข้อความ",
     "banner.playlist_title": "ตรวจพบเพลย์ลิสต์: {title}", "banner.playlist_count": "สามารถเพิ่ม {count} รายการลงในคิวได้", "banner.playlist_add_all": "เพิ่มทั้งหมด",
     "health.ffmpeg_title": "จำเป็นต้องติดตั้ง FFmpeg", "health.ffmpeg_desc": "กรุณาวาง ffmpeg.exe ไว้ในโฟลเดอร์เดียวกับ RunApp.bat ก่อนเริ่มดาวน์โหลดเสียงหรือวิดีโอรวม",
-    "upd.available": "มี Wavrik {version} ให้อัปเดต", "upd.downloading": "กำลังดาวน์โหลด {file}",
+    "upd.available": "มี Wavi {version} ให้อัปเดต", "upd.downloading": "กำลังดาวน์โหลด {file}",
     "upd.ready": "{file} พร้อมติดตั้ง", "upd.failed": "ดาวน์โหลด {file} ไม่สำเร็จ",
     "upd.update": "อัปเดต", "upd.cancel": "ยกเลิก", "upd.retry": "ลองอีกครั้ง", "upd.open_folder": "เปิดโฟลเดอร์",
     "set.title": "ตั้งค่าระบบ", "set.subtitle": "กำหนดภาษาของโปรแกรม จำนวนคิวงานพร้อมกัน การตรวจคลิปบอร์ด และการอัปเดต",
