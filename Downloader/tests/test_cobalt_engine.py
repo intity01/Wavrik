@@ -21,7 +21,6 @@ from src.domain.cobalt_models import (
 from src.domain.media_downloader import MediaDownloader
 from src.domain.models import DownloadResult, JobState
 from src.domain.presets import getPreset
-from src.ui.components.download_options_view import engine_combo
 
 
 class MockResponse:
@@ -230,16 +229,7 @@ def test_media_downloader_cobalt_hybrid(tmp_path: Path):
         assert res_fallback.engine == "yt-dlp"
 
 
-def test_ui_and_config_cobalt(qtbot, tmp_path: Path):
-    # Verify engine_combo includes cobalt
-    combo = engine_combo()
-    qtbot.addWidget(combo)
-    items = [combo.itemData(i) for i in range(combo.count())]
-    assert "cobalt" in items
-    assert "auto" in items
-    assert "native" in items
-    assert "yt-dlp" in items
-
+def test_config_keeps_the_cobalt_engine(tmp_path: Path):
     # Verify Config defaults
     cfg = Config(tmp_path)
     assert cfg.get("cobaltEnabled") is False

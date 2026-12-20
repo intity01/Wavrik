@@ -12,8 +12,6 @@ from src.core.config import Config
 from src.domain import yt_download
 from src.domain.models import DownloadPreset, JobState, MediaType
 from src.services.audio_lyrics import format_lrc_timestamp, format_srt_timestamp
-from src.ui.components.queue_card import QueueItemCard
-from src.ui.components.queue_card_state import engine_label
 from src.ui.pages.audio_tools_page import AudioToolsInterface
 from src.ui.workers.audio_worker import AudioToolSignals
 from src.ui.workers.update_worker import CheckUpdateWorker, DownloadUpdateWorker, UpdateSignals
@@ -53,16 +51,6 @@ def test_unreadable_settings_file_is_not_quarantined(tmp_path: Path):
         Config(app_dir)
     assert (app_dir / "settings.json").exists()
     assert not list(app_dir.glob("settings.json*.corrupt")) and not (app_dir / "settings.json.corrupt").exists()
-
-
-def test_cobalt_engine_choice_is_kept_on_queue_card(qtbot, config):
-    card = QueueItemCard("https://example.com/video", config)
-    qtbot.addWidget(card)
-    card.setStatus("ready", "Ready")
-    card.setEngine("cobalt")
-    assert card.selectedEngine() == "cobalt"
-    assert engine_label("cobalt") == "Cobalt"
-    assert engine_label("unknown") == "Auto"
 
 
 class _ExplodingManager:

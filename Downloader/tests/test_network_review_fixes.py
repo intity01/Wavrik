@@ -186,24 +186,6 @@ def test_cobalt_download_rejects_declared_oversize_and_cleans_part(tmp_path: Pat
     assert list(tmp_path.glob("*")) == []
 
 
-def test_settings_only_persist_valid_cobalt_url(qtbot, config):
-    from src.ui.pages.settings_page import SettingsInterface
-
-    updater = MagicMock()
-    updater.getCurrentVersion.return_value = "2.2.0"
-    page = SettingsInterface(config, updater)
-    qtbot.addWidget(page)
-    original = config.get("cobaltUrl")
-    page.cobaltUrlInput.setText("http://evil.example.com/")
-    assert config.get("cobaltUrl") == original
-    assert not page.cobaltUrlError.isHidden()
-    page.cobaltUrlInput.setText("https://user:pw@cobalt.example.com/")
-    assert config.get("cobaltUrl") == original
-    page.cobaltUrlInput.setText("https://cobalt.example.com/")
-    assert config.get("cobaltUrl") == "https://cobalt.example.com/"
-    assert page.cobaltUrlError.isHidden()
-
-
 # ---------------------------------------------------------------------------
 # B / C. Turbo settings wiring and segment hardening
 # ---------------------------------------------------------------------------

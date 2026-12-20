@@ -5,13 +5,12 @@ from __future__ import annotations
 from array import array
 import math
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 import wave
 
 import pytest
+from PyQt6.QtWidgets import QWidget
 
 from src.core.config import Config
-from src.core.updater import UpdateManager
 from src.services.audio_analysis import (
     analyze_audio_file,
     camelot_code,
@@ -25,7 +24,8 @@ from src.services.audio_pitch import (
     render_pitch_shift,
     unique_export_path,
 )
-from src.ui.main_window import MediaDownloaderUI
+from src.ui.pages.audio_tools_page import AudioToolsInterface
+from src.ui.wavi.tools_window import ToolsWindow
 
 
 def _write_test_wav(path: Path, seconds: float = 4.0, sr: int = 11025, bpm: float = 120.0) -> Path:
@@ -48,17 +48,14 @@ def _write_test_wav(path: Path, seconds: float = 4.0, sr: int = 11025, bpm: floa
     return path
 
 
-def test_wavrik_branding_in_config_and_window(qtbot, config, logger, fake_downloader, history):
+def _tools_page(qtbot, config, history) -> AudioToolsInterface:
+    page = AudioToolsInterface(config, history)
+    qtbot.addWidget(page)
+    return page
+
+
+def test_the_product_is_called_wavrik():
     assert Config.APP_NAME == "Wavrik"
-    tray = MagicMock()
-    tray.isAvailable.return_value = False
-    window = MediaDownloaderUI(
-        config, logger, fake_downloader,
-        UpdateManager("2.1.0", "owner/repo", logger), tray, history,
-    )
-    qtbot.addWidget(window)
-    assert window.windowTitle() == "Wavrik"
-    assert "AudioToolsInterface" in window.navigationPanel.buttons
 
 
 def test_key_transposition_and_camelot_codes():
@@ -126,23 +123,12 @@ def test_render_pitch_shift_safety_guards_and_real_render(tmp_path: Path):
     assert out_ff.is_file() and out_ff.stat().st_size > 1000
 
 
-def test_library_to_audio_tools_navigation_and_controls(
-    qtbot, config, logger, fake_downloader, history, tmp_path: Path,
+def test_a_known_analysis_fills_the_key_and_tempo_controls(
+    qtbot, config, history, tmp_path: Path,
 ):
-    tray = MagicMock()
-    tray.isAvailable.return_value = False
-    window = MediaDownloaderUI(
-        config, logger, fake_downloader,
-        UpdateManager("2.1.0", "owner/repo", logger), tray, history,
-    )
-    qtbot.addWidget(window)
-    window.show()
-
+    tools = _tools_page(qtbot, config, history)
     wav_path = _write_test_wav(tmp_path / "song.wav", seconds=2.0)
-    with patch("src.ui.pages.library_page.get_open_file_path", return_value=wav_path):
-        window.pageLibrary._add_local()
-
-    window.pageLibrary.storeAnalysisResult({
+    tools.loadFile(wav_path, {
         "filePath": str(wav_path),
         "key": "F# minor",
         "camelot": "11A",
@@ -151,14 +137,8 @@ def test_library_to_audio_tools_navigation_and_controls(
         "section_summary": "Stable: F# minor (11A) throughout",
         "key_candidates": [{"key": "F# minor", "correlation": 0.85}, {"key": "A major", "correlation": 0.72}],
     })
-    card = window.pageLibrary.listLay.itemAt(0).widget()
-    assert "F# minor (11A)" in card.metadata.text()
-    card._open_audio_tools()
+    assert tools._source == wav_path
 
-    assert window.stackedWidget.currentWidget() is window.pageAudioTools
-    assert window.pageAudioTools._source == wav_path
-
-    tools = window.pageAudioTools
     assert tools.detectedKeyCombo.currentText() == "F# minor"
     tools.candButtons[1].click()
     assert tools.detectedKeyCombo.currentText() == "A major"
@@ -186,27 +166,22 @@ def test_library_to_audio_tools_navigation_and_controls(
     assert hasattr(tools, "waveformWidget")
 
 
-def test_long_filename_elision_and_persisted_analysis(
-    qtbot, config, logger, fake_downloader, history, tmp_path: Path,
+def test_a_long_file_name_never_widens_the_page(
+    qtbot, config, history, tmp_path: Path,
 ):
-    tray = MagicMock()
-    tray.isAvailable.return_value = False
-    window = MediaDownloaderUI(
-        config, logger, fake_downloader,
-        UpdateManager("2.1.0", "owner/repo", logger), tray, history,
-    )
-    qtbot.addWidget(window)
-    window.resize(1120, 760)
+    owner = QWidget()
+    qtbot.addWidget(owner)
+    window = ToolsWindow(config, history, owner)
+    page = window.page
     window.show()
+    qtbot.wait(20)
+    width = page.findChild(object, "AudioToolsCard").width()
 
     long_name = (
         "Dua Lipa - Training Season (Live from the Royal Albert Hall) "
         "[Official Performance Video] (Instrumental) (Mel-RoFormer by Gabox Fv7).wav"
     )
     wav_path = _write_test_wav(tmp_path / long_name, seconds=2.0)
-    with patch("src.ui.pages.library_page.get_open_file_path", return_value=wav_path):
-        window.pageLibrary._add_local()
-
     analysis_payload = {
         "filePath": str(wav_path),
         "key": "F minor",
@@ -218,20 +193,12 @@ def test_long_filename_elision_and_persisted_analysis(
         "peaks": [0.05, 0.2, 0.15, 0.25],
         "duration_sec": 210.0,
     }
-    window.pageLibrary.storeAnalysisResult(analysis_payload)
-
-    # Verify analysis is persisted to history.json across reloads
-    saved_entries = history.getHistory()
-    assert saved_entries[0]["analysis"]["key"] == "F minor"
-    assert saved_entries[0]["analysis"]["camelot"] == "4A"
-
-    # Load into Audio Tools and ensure long filename never blows out scroll content width
-    window.pageAudioTools.loadFile(wav_path, analysis_payload)
+    page.loadFile(wav_path, analysis_payload)
     qtbot.wait(20)
-    viewport_w = window.pageAudioTools.findChild(object, "AudioToolsCard").width()
-    assert viewport_w <= window.width()
-    assert long_name in window.pageAudioTools.fileLabel.text()
-    assert max(window.pageAudioTools.waveformWidget._peaks) == 1.0
+    assert page.findChild(object, "AudioToolsCard").width() == width <= page.width()
+    assert long_name in page.fileLabel.text()
+    assert max(page.waveformWidget._peaks) == 1.0
+    window.cleanup()
 
 
 def test_camelot_wheel_harmonic_neighbors():
@@ -313,16 +280,9 @@ def test_detuning_invariant_hpcp_432hz():
 
 
 def test_interactive_waveform_seek_transport_and_stem_rack(
-    qtbot, config, logger, fake_downloader, history, tmp_path: Path,
+    qtbot, config, history, tmp_path: Path,
 ):
-    tray = MagicMock()
-    tray.isAvailable.return_value = False
-    window = MediaDownloaderUI(
-        config, logger, fake_downloader,
-        UpdateManager("2.1.0", "owner/repo", logger), tray, history,
-    )
-    qtbot.addWidget(window)
-    tools = window.pageAudioTools
+    tools = _tools_page(qtbot, config, history)
     wav_path = _write_test_wav(tmp_path / "studio_track.wav", seconds=2.0)
     tools.loadFile(wav_path, {
         "filePath": str(wav_path),

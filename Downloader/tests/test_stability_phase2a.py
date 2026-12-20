@@ -7,7 +7,6 @@ import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from PyQt6.QtCore import QCoreApplication
 
 from src.core.crash_handler import install_crash_handler
 from src.core.json_store import JsonStore
@@ -18,9 +17,6 @@ from src.domain.yt_options import YtDownloadSettings, buildOptions
 from src.services.history_manager import HistoryManager
 from src.ui.components.batch_audio_dialog import BatchAudioDialog
 from src.ui.pages.audio_tools_page import AudioToolsInterface
-from src.ui.pages.library_page import LibraryInterface
-from src.ui.pages.settings_page import SettingsInterface
-from src.ui.window_lifecycle import WindowLifecycleMixin
 from src.ui.workers.audio_worker import AnalyzeAudioWorker, AudioToolSignals, PitchJob, RenderPitchWorker
 from src.ui.workers.stem_worker import StemSeparationWorker, StemSignals
 
@@ -46,26 +42,6 @@ def test_a1_audio_tools_error_signals_and_busy_reset(qtbot, config, history, tmp
 
     page.cleanup()
     assert page._busy is False
-
-
-def test_a2_window_lifecycle_unified_cleanup():
-    class DummyWindow(WindowLifecycleMixin):
-        def __init__(self):
-            self.pageWorkspace = MagicMock()
-            self.pageLibrary = MagicMock()
-            self.pageAudioTools = MagicMock()
-            self._tray = MagicMock()
-
-    win = DummyWindow()
-    win.cleanup()
-    win.pageWorkspace._cleanup.assert_called_once()
-    win.pageLibrary.cleanup.assert_called_once()
-    win.pageAudioTools.cleanup.assert_called_once()
-    win._tray.stop.assert_called_once()
-
-    # Idempotent: second call should be no-op
-    win.cleanup()
-    assert win.pageWorkspace._cleanup.call_count == 1
 
 
 def test_a3_resolve_output_ignores_temp_files(tmp_path: Path):
@@ -180,31 +156,6 @@ def test_a9_history_path_normalization(config, logger, tmp_path: Path):
     assert entries[0].get("analysis", {}).get("key") == "G# minor"
 
 
-def test_a11_library_bgsignals_cleanup_and_cache_bound(qtbot, history, config, tmp_path: Path):
-    library = LibraryInterface(history, config)
-    qtbot.addWidget(library)
-
-    audio = tmp_path / "track.mp3"
-    audio.write_bytes(b"ID3" + b"\x00" * 200)
-
-    library.enqueueAutoAnalyze(str(audio))
-    assert len(library._bgSignals) == 1
-    sig = library._bgSignals[0]
-
-    # Emitting analyzed signal cleans up the signal reference
-    sig.analyzed.emit({"filePath": str(audio), "key": "C major", "bpm": 120.0})
-    QCoreApplication.processEvents()
-    assert sig not in library._bgSignals
-
-    # Cache bounding check (> 500 items)
-    for i in range(510):
-        library.storeAnalysisResult({"filePath": f"/dummy/{i}.mp3", "key": "A minor"})
-    assert len(library._analysisCache) <= 500
-
-    library.cleanup()
-    assert len(library._bgSignals) == 0
-
-
 def test_a12_native_downloader_ffmpeg_timeout_logging(tmp_path: Path):
     mock_logger = MagicMock()
     cancel = threading.Event()
@@ -244,25 +195,6 @@ def test_crash_handler_logs_traceback():
     assert mock_logger.critical.call_count == 2
 
 
-def test_settings_open_log_folder(qtbot, config, monkeypatch, tmp_path: Path):
-    mock_updater = MagicMock()
-    mock_updater.getCurrentVersion.return_value = "2.1.0"
-    page = SettingsInterface(config, mock_updater)
-    qtbot.addWidget(page)
-    opened = []
-
-    def mock_open(path):
-        opened.append(Path(path))
-        return True
-
-    monkeypatch.setattr("src.ui.pages.settings_page.open_path", mock_open)
-    page.openLogsBtn.click()
-
-    assert len(opened) == 1
-    assert opened[0] == config.appDataDir / "logs"
-    assert opened[0].exists()
-
-
 def test_a2_workers_cancellation(tmp_path: Path):
     audio_file = tmp_path / "song.wav"
     audio_file.write_bytes(b"RIFF" + b"\x00" * 200)
@@ -296,10 +228,7 @@ def test_a2_workers_cancellation(tmp_path: Path):
     assert len(emitted_stem) == 0
 
 
-def test_a2_audio_tools_and_library_cleanup_cancels_workers(qtbot, config, history, tmp_path: Path):
-    audio = tmp_path / "test.mp3"
-    audio.write_bytes(b"ID3" + b"\x00" * 200)
-
+def test_a2_audio_tools_cleanup_cancels_workers(qtbot, config, history):
     # AudioToolsInterface cleanup cancels _activeWorker and _batchDialog
     page = AudioToolsInterface(config, history)
     qtbot.addWidget(page)
@@ -310,16 +239,6 @@ def test_a2_audio_tools_and_library_cleanup_cancels_workers(qtbot, config, histo
     page.cleanup()
     mock_worker.cancel.assert_called_once()
     mock_dialog._cancel_and_wait.assert_called_once()
-
-    # LibraryInterface cleanup cancels active workers in _activeWorkers
-    lib = LibraryInterface(history, config)
-    qtbot.addWidget(lib)
-    lib.enqueueAutoAnalyze(str(audio))
-    assert len(lib._activeWorkers) == 1
-    w = lib._activeWorkers[0]
-    lib.cleanup()
-    assert w._cancelled is True
-    assert len(lib._activeWorkers) == 0
 
 
 def test_a3_resolve_output_and_thumbnail_survives_concurrent_file_deletion(tmp_path: Path, monkeypatch):

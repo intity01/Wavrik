@@ -175,7 +175,7 @@ def test_thumbnail_worker_emits_qimage_arch_01():
 def test_dialog_cancellation_returns_none_ux_01():
     # UX-01: Cancelled dialog returns None across all platforms
     from PyQt6.QtWidgets import QFileDialog
-    from src.ui.macos.dialogs import get_open_file_path, get_save_directory, get_save_file_path
+    from src.ui.dialogs import get_open_file_path, get_save_directory, get_save_file_path
 
     with patch.object(QFileDialog, "getExistingDirectory", return_value=""):
         assert get_save_directory() is None
@@ -185,25 +185,3 @@ def test_dialog_cancellation_returns_none_ux_01():
 
     with patch.object(QFileDialog, "getOpenFileName", return_value=("", "")):
         assert get_open_file_path() is None
-
-
-def test_history_card_no_sync_disk_io_perf_02():
-    # PERF-02: Instantiating HistoryCard must not trigger synchronous Path.is_file
-    from PyQt6.QtWidgets import QApplication
-    from src.ui.components.history_card import HistoryCard
-    _app = QApplication.instance() or QApplication(sys.argv[:1])
-
-    entry = {
-        "url": "https://example.com/video.mp4",
-        "title": "Video",
-        "status": "completed",
-        "filePath": "C:/nonexistent/path/video.mp4",
-        "timestamp": "2026-09-22T10:00:00",
-        "mediaType": "video",
-        "fileSize": 1024,
-    }
-
-    with patch.object(Path, "is_file") as mock_is_file:
-        _card = HistoryCard(entry)
-        mock_is_file.assert_not_called()
-
