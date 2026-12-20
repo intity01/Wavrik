@@ -13,7 +13,6 @@ import pytest
 
 from src.core.logger import Logger
 from src.core.update_models import ReleaseAsset, UpdateInfo
-from src.domain import update_models as shim_update
 from src.domain.native_downloader import _ffmpeg_executable
 from src.ui.components.tray_icon import SystemTrayIcon, escape_applescript, run_applescript
 from tools.check_rules import ROOT, _ast_errors, _param_count
@@ -106,12 +105,9 @@ def test_ffmpeg_executable_falls_back_to_shutil_which(monkeypatch):
     assert _ffmpeg_executable() is None
 
 
-def test_update_models_identity_and_shims():
+def test_tray_shims_point_at_the_real_tray():
     from src.core import tray as core_tray
-    from src.core import update_models as core_update
 
-    assert shim_update.ReleaseAsset is core_update.ReleaseAsset
-    assert shim_update.UpdateInfo is core_update.UpdateInfo
     assert core_tray.TrayIcon is SystemTrayIcon
     assert core_tray.run_applescript is run_applescript
 

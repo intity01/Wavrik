@@ -1,4 +1,6 @@
-# Design System — Wavi (Wavrik 2.4)
+# Design System — Wavi
+
+ตรงกับแอปรุ่น 2.5.0
 
 ## Product scene
 
@@ -95,11 +97,4 @@
 
 ## Anti AI-slop review
 
-อินเทอร์เฟซต้องผ่านหลักต่อไปนี้:
-
-- ไม่มี marketing hero, fake metric, testimonial หรือ badge ที่ไม่เกี่ยวกับงาน
-- ไม่มี gradient, glass, glow, giant heading หรือ excessive rounding
-- ไม่มี emoji functional icon
-- ไม่มี generic CTA เช่น “Get started” หรือ “Learn more”
-- ทุก panel มีหน้าที่ชัดและไม่ทำซ้ำข้อมูล
-- ใช้ familiar desktop affordances มากกว่าการประดิษฐ์ control ใหม่
+ใช้เกณฑ์และคำถามก่อนออก release ใน [PROJECT_RULES.md](PROJECT_RULES.md#anti-ai-slop)

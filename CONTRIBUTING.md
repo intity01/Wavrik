@@ -43,6 +43,8 @@ pytest -q
 
 ## Releasing (maintainers)
 
-1. Bump `VERSION` in `Downloader/src/core/config.py`, `Downloader/pyproject.toml`, the default in `installer.iss`, the README title, and add a `## [x.y.z]` section to `CHANGELOG.md`.
+1. Bump `VERSION` in `Downloader/src/core/config.py`, `Downloader/pyproject.toml`, the default in `installer.iss` and the placeholder in `.github/ISSUE_TEMPLATE/bug_report.yml`, and add a `## [x.y.z]` section to `CHANGELOG.md`.
 2. Merge to `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. The **Build Windows release** workflow tests, builds the installer and portable zip, and publishes the GitHub release.
+
+Publishing your own fork? Point `GITHUB_REPO` in `Downloader/src/core/config.py` at your repository first: the app looks for updates there, and only offers immutable releases that carry a SHA-256 digest.

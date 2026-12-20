@@ -1,4 +1,6 @@
-# PROJECT_RULES.md — Media Downloader PRO
+# PROJECT_RULES.md — Wavrik · Media Downloader PRO
+
+ปรับให้ตรงกับแอปรุ่น 2.5.0 (หน้าต่าง Wavi) หน้าตาของแต่ละส่วนอยู่ใน [DESIGN.md](DESIGN.md)
 
 กฎนี้เป็นแหล่งอ้างอิงหลัก โดยเรียงความสำคัญ: security/data integrity → correctness → accessibility/UX → maintainability → performance → visual polish
 
@@ -18,17 +20,18 @@
 - ห้าม mutable global downloader state
 - queue manager/thread pool ต้องบังคับ `maxConcurrentDownloads`
 - download job ใช้ state `queued → downloading → processing → completed|failed|cancelled`
-- `fetching` และ `ready` เป็น presentation state สำหรับ metadata ก่อนเริ่ม job
+- UI เก็บสถานะของแถวแยกจาก state ของ job (ดู Download workflow)
 - preset ต้องเป็น typed model ห้ามใช้ audio bitrate แทน video height
 - completed ได้เมื่อพบ output file จริงเท่านั้น
 
 ## Download workflow
 
-- ตัวเลือก Media type, Format/Quality และ Save location ต้องอยู่บนหน้า Downloads
-- ตัวเลือกส่วนกลางใช้กับงานที่ยังไม่เริ่ม; งาน active ต้องรักษาค่าที่เริ่มไว้
-- Queue card แสดง preset summary แต่ไม่ทำซ้ำ selector ทุกใบ
-- `Download all` ต้องสะท้อนจำนวนงานและ disabled เมื่อไม่มีงานที่เริ่มได้
-- Settings ใช้สำหรับค่าระดับแอป เช่น concurrency, theme, behavior และ updates ไม่ทำซ้ำ download options
+- ทุกอย่างอยู่ในหน้าต่างเดียว (`src/ui/wavi`): ช่องลิงก์กับเมนูชนิดไฟล์ การ์ดตัวอย่าง รายการไฟล์ และแผงด้านขวาหนึ่งแผง
+- เมนูชนิดไฟล์ข้างช่องลิงก์ใช้กับลิงก์ที่กำลังจะโหลด งานที่เริ่มแล้วต้องใช้ค่าเดิมจนจบ
+- แถวในรายการบอกชนิดไฟล์ แต่ไม่มีตัวเลือกซ้ำในทุกแถว
+- แถวมีสถานะ `read`, `queue`, `load`, `stop`, `fail` หรือ `ok` (`FileItem.state`)
+- ปุ่มหลักเปลี่ยนชื่อตามสิ่งที่จะเกิด เช่น `เช็กลิงก์`, `โหลด`, `โหลดทั้งหมด`
+- ตั้งค่าใช้กับค่าของทั้งแอป เช่น โฟลเดอร์ สี ภาษา จำนวนงานพร้อมกัน ล็อกอิน และการอัปเดต ห้ามมีเมนูชนิดไฟล์ซ้ำ
 
 ## URL and network
 
@@ -71,7 +74,7 @@
 - interactive target ควรสูงอย่างน้อย 38–40px
 - ทุก action ใช้คำกริยาชัดเจน และ status ห้ามสื่อด้วยสีอย่างเดียว
 - icon-only control ต้องมี accessible name/tooltip; ห้ามใช้ emoji เป็น functional icon
-- Settings ต้อง scroll ได้ และ theme เปลี่ยนกับ widget ที่มีอยู่ทันที
+- แผงตั้งค่าต้อง scroll ได้ และ theme เปลี่ยนกับ widget ที่มีอยู่ทันที
 - ใช้ locale เดียวต่อหน้าจอ ห้ามไทย/อังกฤษปนใน active locale
 - แสดง warning เมื่อผู้ใช้ต้องทำบางอย่างเท่านั้น ห้ามใช้ persistent success banner ที่ไม่ช่วยตัดสินใจ
 
@@ -89,13 +92,22 @@
 
 ## Anti AI-slop
 
-- ใช้ pattern ที่คุ้นเคยและมีเหตุผล ห้ามประดิษฐ์ affordance แปลกเพื่อให้ดู “ล้ำ”
-- ห้าม nested cards, card grid ที่ไม่มีเหตุผล, badge จำนวนมาก หรือ metric ปลอม
-- ห้าม hero copy, marketing filler และคำกว้าง ๆ เช่น revolutionary, game-changing, magic, seamless experience
-- ปุ่มต้องระบุผลลัพธ์ เช่น `Download all`, `Open release`, `Change folder` ไม่ใช้ `Get started` หรือ `Learn more`
-- ห้าม emoji icon, gradient text, cream/beige AI-default, excessive rounding และ decorative motion
+- ใช้ control ของเดสก์ท็อปที่คนคุ้นเคย ห้ามประดิษฐ์วิธีใช้แปลกเพื่อให้ดู “ล้ำ”
+- ห้าม nested cards, card grid ที่ไม่มีเหตุผล, badge จำนวนมาก, metric ปลอม หรือ testimonial
+- ห้าม hero copy, หัวข้อขนาดยักษ์, marketing filler และคำกว้าง ๆ เช่น revolutionary, game-changing, magic, seamless experience
+- ปุ่มต้องบอกผลลัพธ์ เช่น `โหลดทั้งหมด`, `เปลี่ยน`, `ล็อกอิน` ไม่ใช้ `Get started` หรือ `Learn more`
+- ห้าม emoji icon, gradient text, excessive rounding และ motion ที่ไม่ได้บอกสถานะ
 - ทุก panel ต้องตอบคำถามเชิงงานอย่างน้อยหนึ่งข้อ; ถ้าไม่มี action/state/information ที่จำเป็นให้ลบออก
-- ก่อนส่งงานต้องผ่าน automated heuristic และ manual checklist ใน `docs/AI_SLOP_REVIEW.md`
+- หน้าว่างต้องสอนขั้นต่อไป และหน้าผิดพลาดต้องมีทางแก้
+
+`python tools/check_ai_slop.py` จับได้เฉพาะรูปแบบที่ค้นจากข้อความ: gradient, glass, glow, เงา, emoji ใน UI, radius เกิน 12px, แถบสีข้าง, คำโฆษณา และปุ่มที่ไม่บอกผลลัพธ์ ก่อนออก release ต้องเปิดแอปแล้วตอบเอง:
+
+1. มี panel ใดที่ลบแล้วผู้ใช้ยังทำงานได้เหมือนเดิมไหม ถ้ามีให้ลบ
+2. มีคำที่ฟังดีแต่ไม่บอกว่ากดแล้วจะเกิดอะไรไหม
+3. ข้อมูลเดียวกันแสดงซ้ำในตั้งค่าและในหน้าต่างหลักไหม
+4. สีหรือการตกแต่งแย่งความสนใจจากงานหลักไหม
+5. คนที่เปิดครั้งแรกตอบได้ไหมว่าจะได้ไฟล์แบบไหน ไฟล์ไปอยู่ที่ไหน และต้องกดอะไรต่อ
+6. ที่ 760×600 ทุกปุ่มยังกดได้ ไม่ถูกบีบหรือซ้อนกันไหม
 
 ## Testing and Definition of Done
 
