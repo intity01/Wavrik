@@ -13,6 +13,7 @@ from PyQt6.QtGui import (
     QImage,
     QPainter,
     QPainterPath,
+    QPen,
     QPixmap,
     QPolygonF,
 )
@@ -21,7 +22,7 @@ from PyQt6.QtWidgets import QApplication
 
 from .icon_paths import SITE_PATHS, UI_PATHS
 from .mascot import draw_pose
-from .tokens import palette
+from .tokens import CONTRAST, palette
 
 FONT_FAMILIES = (
     "Anuphan", "IBM Plex Sans Thai", "Inter", "Leelawadee UI", "Segoe UI",
@@ -59,9 +60,25 @@ def draw_icon(painter: QPainter, name: str, rect: QRectF, color: str) -> None:
 def draw_mascot(painter: QPainter, pose: str, rect: QRectF, frame: int = 0, inverse: bool = False) -> None:
     """`inverse` is for a ground in the text colour, such as the short notice."""
     c = colors()
-    other = palette("light" if c == palette("dark") else "dark")
-    shades = (c["bg"], other["mascot"]) if inverse else (c["text"], c["mascot"])
+    shades = (c["bg"], _other_mascot(c)) if inverse else (c["text"], c["mascot"])
     draw_pose(painter, pose, frame, QRectF(rect), shades)
+
+
+def _other_mascot(c: dict[str, str]) -> str:
+    if c is CONTRAST:
+        return c["bg"]
+    return palette("light" if c == palette("dark") else "dark")["mascot"]
+
+
+def draw_plate(painter: QPainter, rect: QRectF, tone: str) -> None:
+    """The ground that marks a row or a small button. A contrast theme has no soft grounds, so there it is a line."""
+    c, box = colors(), QRectF(rect)
+    if c is CONTRAST:
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(c["text"]), 1, Qt.PenStyle.SolidLine if tone == "soft" else Qt.PenStyle.DashLine))
+        painter.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
+    else:
+        painter.fillPath(rounded(box, 8), QColor(c[tone]))
 
 
 def centered(rect: QRectF, size: float) -> QRectF:
@@ -83,6 +100,14 @@ def icon(name: str, color: str, size: int = 18, gap: int = 0) -> QIcon:
         pixmap.setDevicePixelRatio(scale)
         result.addPixmap(pixmap)
     return result
+
+
+def draw_ring(painter: QPainter, rect: QRectF, color: str, inset: float = 1, radius: float = 8) -> None:
+    """The keyboard focus: a 2 px line, the same everywhere."""
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(QPen(QColor(color), 2))
+    painter.drawRoundedRect(QRectF(rect).adjusted(inset, inset, -inset, -inset), radius, radius)
 
 
 def draw_ribbon(painter: QPainter, rect: QRectF, part: float, color: str) -> None:

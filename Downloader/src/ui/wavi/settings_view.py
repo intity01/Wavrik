@@ -6,6 +6,8 @@ from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QFileDialog, QGridLayout, QVBoxLayout, QWidget
 
 from src.services.platform_actions import open_path
+from src.ui.theme.paint import colors
+from src.ui.theme.tokens import CONTRAST
 
 from .controls import OptionRow, Section, SwitchRow, ValueMenu
 from .sign_in_view import SignInSection
@@ -15,7 +17,8 @@ from .words import language, t
 
 KEYS = (
     ("Ctrl+V", "keys.paste"), ("Enter", "keys.load"), ("Ctrl+F", "keys.find"), ("Space", "keys.play"),
-    ("Delete", "keys.remove"), ("Ctrl+Z, Ctrl+Y", "keys.undo"), ("Esc", "keys.close"),
+    ("Ctrl+click, Ctrl+Space", "keys.choose"), ("Delete", "keys.remove"), ("Ctrl+Z, Ctrl+Y", "keys.undo"),
+    ("Esc", "keys.close"),
 )
 
 
@@ -32,6 +35,8 @@ class SettingsView(QWidget):
         column.setSpacing(8)
         column.addWidget(self._folder())
         column.addWidget(self._menu("set.theme", "theme", [("light", t("set.light")), ("dark", t("set.dark"))]))
+        if colors() is CONTRAST:
+            column.addWidget(label(t("set.contrast"), "small", wrap=True))
         column.addWidget(self._menu("set.language", "language", [("th", "ไทย"), ("en", "English")], language()))
         if sign_in.store:
             self.sign_in = SignInSection(sign_in, opened["sign_in"])

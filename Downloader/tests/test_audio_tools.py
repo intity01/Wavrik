@@ -8,7 +8,6 @@ from pathlib import Path
 import wave
 
 import pytest
-from PyQt6.QtWidgets import QWidget
 
 from src.core.config import Config
 from src.services.audio_analysis import (
@@ -24,8 +23,6 @@ from src.services.audio_pitch import (
     render_pitch_shift,
     unique_export_path,
 )
-from src.ui.pages.audio_tools_page import AudioToolsInterface
-from src.ui.wavi.tools_window import ToolsWindow
 
 
 def _write_test_wav(path: Path, seconds: float = 4.0, sr: int = 11025, bpm: float = 120.0) -> Path:
@@ -48,10 +45,6 @@ def _write_test_wav(path: Path, seconds: float = 4.0, sr: int = 11025, bpm: floa
     return path
 
 
-def _tools_page(qtbot, config, history) -> AudioToolsInterface:
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    return page
 
 
 def test_the_new_name_keeps_the_old_settings(monkeypatch, tmp_path: Path):
@@ -91,17 +84,17 @@ def test_analyze_audio_file_estimates_key_and_bpm(tmp_path: Path):
 
 
 def test_build_export_filename_and_unique_export_path(tmp_path: Path):
-    name = build_export_filename("C:/music/vocal_track.mp3", -2, "D# minor", "wav")
-    assert name == "vocal_track_[Key_D#m_-2st].wav"
-    stretched = build_export_filename("C:/music/vocal_track.mp3", -2, "D# minor", "wav", 132.0)
-    assert stretched == "vocal_track_[Key_D#m_132BPM_-2st].wav"
+    name = build_export_filename("C:/music/vocal_track.mp3", -2, "wav")
+    assert name == "vocal_track_[-2st].wav"
+    stretched = build_export_filename("C:/music/vocal_track.mp3", -2, "wav", 1.1)
+    assert stretched == "vocal_track_[-2st_110pct].wav"
 
     first = unique_export_path(tmp_path, name)
     assert first == tmp_path / name
     first.write_bytes(b"data")
 
     second = unique_export_path(tmp_path, name)
-    assert second == tmp_path / "vocal_track_[Key_D#m_-2st]_1.wav"
+    assert second == tmp_path / "vocal_track_[-2st]_1.wav"
 
 
 def test_render_pitch_shift_safety_guards_and_real_render(tmp_path: Path):
@@ -125,128 +118,14 @@ def test_render_pitch_shift_safety_guards_and_real_render(tmp_path: Path):
     assert out_ff.is_file() and out_ff.stat().st_size > 1000
 
 
-def test_a_known_analysis_fills_the_key_and_tempo_controls(
-    qtbot, config, history, tmp_path: Path,
-):
-    tools = _tools_page(qtbot, config, history)
-    wav_path = _write_test_wav(tmp_path / "song.wav", seconds=2.0)
-    tools.loadFile(wav_path, {
-        "filePath": str(wav_path),
-        "key": "F# minor",
-        "camelot": "11A",
-        "bpm": 88.0,
-        "confidence": 90,
-        "section_summary": "Stable: F# minor (11A) throughout",
-        "key_candidates": [{"key": "F# minor", "correlation": 0.85}, {"key": "A major", "correlation": 0.72}],
-    })
-    assert tools._source == wav_path
-
-    assert tools.detectedKeyCombo.currentText() == "F# minor"
-    tools.candButtons[1].click()
-    assert tools.detectedKeyCombo.currentText() == "A major"
-    tools.detectedKeyCombo.setCurrentText("F minor")
-    tools.semitoneSpin.setValue(-2)
-    assert "D# minor (2A)" in tools.resultingKeyLabel.text()
-    assert "Key_D#m_-2st" in tools.outputPreviewLabel.text()
-
-    tools.bpmSpin.setValue(140.0)
-    tools.halfBpmBtn.click()
-    assert tools.bpmSpin.value() == 70.0
-    tools.doubleBpmBtn.click()
-    assert tools.bpmSpin.value() == 140.0
-    tools.targetBpmSpin.setValue(154.0)
-    assert "1.10x" in tools.tempoRatioLabel.text()
-    assert "154BPM" in tools.outputPreviewLabel.text()
-
-    # Camelot harmonic mix button check
-    assert len(tools.camelotButtons) == 4
-    # F# minor harmonic neighbors: 11A Match (0st), 11B Rel (+3st)
-    assert "11A" in tools.camelotButtons[0].text()
-    assert "11B" in tools.camelotButtons[1].text()
-    tools.camelotButtons[1].click()
-    assert tools.semitoneSpin.value() == 3
-    assert hasattr(tools, "waveformWidget")
 
 
-def test_a_long_file_name_never_widens_the_page(
-    qtbot, config, history, tmp_path: Path,
-):
-    owner = QWidget()
-    qtbot.addWidget(owner)
-    window = ToolsWindow(config, history, owner)
-    page = window.page
-    window.show()
-    qtbot.wait(20)
-    width = page.findChild(object, "AudioToolsCard").width()
-
-    long_name = (
-        "Dua Lipa - Training Season (Live from the Royal Albert Hall) "
-        "[Official Performance Video] (Instrumental) (Mel-RoFormer by Gabox Fv7).wav"
-    )
-    wav_path = _write_test_wav(tmp_path / long_name, seconds=2.0)
-    analysis_payload = {
-        "filePath": str(wav_path),
-        "key": "F minor",
-        "camelot": "4A",
-        "bpm": 123.0,
-        "confidence": 92,
-        "section_summary": "Stable: F minor (4A) throughout",
-        "key_candidates": [{"key": "F minor", "correlation": 0.89}],
-        "peaks": [0.05, 0.2, 0.15, 0.25],
-        "duration_sec": 210.0,
-    }
-    page.loadFile(wav_path, analysis_payload)
-    qtbot.wait(20)
-    assert page.findChild(object, "AudioToolsCard").width() == width <= page.width()
-    assert long_name in page.fileLabel.text()
-    assert max(page.waveformWidget._peaks) == 1.0
-    window.cleanup()
 
 
-def test_camelot_wheel_harmonic_neighbors():
-    from src.services.audio_camelot import get_harmonic_neighbors, key_from_camelot, semitone_distance
-
-    assert key_from_camelot("11A") == "F# minor"
-    assert key_from_camelot("8B") == "C major"
-    assert semitone_distance("F# minor", "A major") == 3
-    neighbors = get_harmonic_neighbors("F# minor")
-    assert len(neighbors) == 4
-    codes = [n["code"] for n in neighbors]
-    assert codes == ["11A", "11B", "12A", "10A"]
-    assert neighbors[0]["semitones"] == 0
-    assert neighbors[1]["semitones"] == 3
 
 
-def test_waveform_widget_rendering(qtbot):
-    from src.ui.components.waveform_widget import WaveformWidget
-
-    widget = WaveformWidget()
-    qtbot.addWidget(widget)
-    widget.show()
-    widget.setPeaks([0.1, 0.4, 0.8, 0.9, 0.3], duration_sec=120.0, section_text="1st Half C | 2nd Half G")
-    assert len(widget._peaks) == 5
-    widget.clear()
-    assert len(widget._peaks) == 0
 
 
-def test_batch_audio_processing_service_and_worker(tmp_path: Path):
-    from src.services.audio_batch import BatchJobConfig, process_batch_file
-    from src.ui.workers.batch_worker import BatchAudioSignals, BatchAudioWorker
-
-    wav1 = _write_test_wav(tmp_path / "track1.wav", seconds=1.0)
-    wav2 = _write_test_wav(tmp_path / "track2.wav", seconds=1.0)
-    out_dir = tmp_path / "batch_out"
-
-    cfg = BatchJobConfig(semitones=-2, tempo_ratio=1.0, engine="r3_finer", fmt="wav", output_dir=out_dir)
-    res = process_batch_file(wav1, cfg, known_key="C major")
-    assert res.is_file() and res.stat().st_size > 1000
-
-    processed = []
-    signals = BatchAudioSignals()
-    signals.itemProcessed.connect(lambda cur, tot, name: processed.append(name))
-    worker = BatchAudioWorker([wav1, wav2], cfg, signals, {str(wav1): "C major", str(wav2): "A minor"})
-    worker.run()
-    assert len(processed) == 2
 
 
 def test_stem_separation_bit_perfect_phase_lock(tmp_path: Path):
@@ -281,37 +160,3 @@ def test_detuning_invariant_hpcp_432hz():
     assert cands[0]["key"] in {"C major", "A minor", "G major"}
 
 
-def test_interactive_waveform_seek_transport_and_stem_rack(
-    qtbot, config, history, tmp_path: Path,
-):
-    tools = _tools_page(qtbot, config, history)
-    wav_path = _write_test_wav(tmp_path / "studio_track.wav", seconds=2.0)
-    tools.loadFile(wav_path, {
-        "filePath": str(wav_path),
-        "key": "C major",
-        "camelot": "8B",
-        "bpm": 120.0,
-        "confidence": 94,
-        "section_summary": "Stable: C major (8B) throughout",
-        "key_candidates": [{"key": "C major", "correlation": 0.91}],
-        "peaks": [0.2, 0.5, 0.9, 0.6],
-        "duration_sec": 60.0,
-    })
-
-    tools.waveformWidget.setSeekPosition(18.5)
-    assert tools.waveformWidget.seekPosition() == 18.5
-    tools._on_seek_requested(18.5)
-    assert "0:18" in tools.statusLabel.text()
-
-    tools._play_original()
-    assert tools.transport.isPlaying()
-    assert tools.transport.activeSlot() == "A"
-    tools._stop_playback()
-    assert not tools.transport.isPlaying()
-
-    tools._separate_stems()
-    qtbot.waitUntil(lambda: not tools._busy, timeout=8000)
-    assert tools.loadVocalsBtn.isEnabled()
-    assert tools.loadInstBtn.isEnabled()
-    tools.loadInstBtn.click()
-    assert "Instrumental" in tools._source.name

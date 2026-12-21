@@ -65,7 +65,7 @@ class _PlainKeys(QObject):
         typed = bool(w.flow.link or w.flow.text)
         if typed and (w.bar.isAncestorOf(w.focusWidget() or w) or not w.control.view):
             w.links.clear()
-        elif w.control.view == "tool":
+        elif w.control.view in {"tool", "tags"}:
             w.control.back()
         elif w.control.view:
             w.control.close()

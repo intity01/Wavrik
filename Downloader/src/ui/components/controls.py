@@ -2,20 +2,23 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFontMetrics
-from PyQt6.QtWidgets import (
-    QComboBox,
-    QDialog,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QProgressBar,
-    QPushButton,
-    QScrollArea,
-    QSizePolicy,
-    QVBoxLayout,
-)
+from PyQt6.QtCore import QRectF, Qt
+from PyQt6.QtGui import QFontMetrics, QPainter
+from PyQt6.QtWidgets import QComboBox, QLabel, QLineEdit, QPushButton, QScrollArea, QSizePolicy
+
+from src.ui.theme.paint import colors, draw_ring
+
+_FILLED = {"primary": "accent_text", "PrimaryButton": "accent_text", "danger": "bg"}
+
+
+class RingButton(QPushButton):
+    """A filled button shows the focus as a ring inside it; the style sheet gives the others theirs."""
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        tone = _FILLED.get(str(self.property("wavi") or self.objectName()))
+        if tone and self.hasFocus():
+            draw_ring(QPainter(self), QRectF(self.rect()), colors()[tone], inset=4, radius=5)
 
 
 class PushButton(QPushButton):
@@ -24,7 +27,7 @@ class PushButton(QPushButton):
         self.setObjectName("SecondaryButton")
 
 
-class PrimaryPushButton(QPushButton):
+class PrimaryPushButton(RingButton):
     def __init__(self, text: str = "", parent=None):
         super().__init__(text, parent)
         self.setObjectName("PrimaryButton")
@@ -36,12 +39,6 @@ class ToolButton(QPushButton):
         self.setObjectName("ToolButton")
 
 
-class DangerPushButton(QPushButton):
-    def __init__(self, text: str = "", parent=None):
-        super().__init__(text, parent)
-        self.setObjectName("DangerButton")
-
-
 class LineEdit(QLineEdit):
     pass
 
@@ -50,14 +47,11 @@ class ComboBox(QComboBox):
     pass
 
 
-class ProgressBar(QProgressBar):
-    pass
-
-
 class SmoothScrollArea(QScrollArea):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # It scrolls to the control that has the focus.
 
 
 class ElidedLabel(QLabel):
@@ -96,43 +90,3 @@ class ElidedLabel(QLabel):
             return
         metrics = QFontMetrics(self.font())
         super().setText(metrics.elidedText(self._full_text, self._mode, max(20, w - 4)))
-
-
-class ToggleButton(QPushButton):
-    """Text-labelled toggle that remains clear without color cues."""
-
-    def __init__(self, accessible_name: str = "", parent=None):
-        super().__init__(parent)
-        self._accessible_name = accessible_name
-        self.setObjectName("StateToggle")
-        self.setAccessibleName(accessible_name)
-        self.setCheckable(True)
-        self.setFixedWidth(72)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.toggled.connect(self._sync_state_text)
-        self._sync_state_text(False)
-
-    def _sync_state_text(self, checked: bool) -> None:
-        state = "On" if checked else "Off"
-        self.setText(state)
-        self.setAccessibleDescription(f"{self._accessible_name}: {state.lower()}")
-
-
-class MessageBox(QDialog):
-    def __init__(self, title: str, content: str, parent=None, confirm_text: str = "Confirm"):
-        super().__init__(parent)
-        self.setWindowTitle(title)
-        self.setMinimumWidth(360)
-        layout = QVBoxLayout(self)
-        heading = QLabel(title, objectName="SectionTitle")
-        message = QLabel(content, wordWrap=True)
-        row = QHBoxLayout()
-        row.addStretch(1)
-        cancel, confirm = PushButton("Cancel"), PrimaryPushButton(confirm_text)
-        cancel.clicked.connect(self.reject)
-        confirm.clicked.connect(self.accept)
-        row.addWidget(cancel)
-        row.addWidget(confirm)
-        layout.addWidget(heading)
-        layout.addWidget(message)
-        layout.addLayout(row)

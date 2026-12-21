@@ -47,7 +47,9 @@ class LinkView(QObject):
             self.card.show_link(link.site, link.meta, self._window.thumbs.path(link.url), self.bar.format_key)
         self.card.setVisible(shown)
         words, main = go_words(link, flow.text)
-        self.bar.set_go(words, main and self._window.control.view != "tool")
+        control = self._window.control
+        has_own = bool(control.view and getattr(control.widget, "footer", None))  # One main button on screen.
+        self.bar.set_go(words, main and not has_own)
 
     def take(self, text: str) -> None:
         """Use a pasted, dropped or suggested link."""

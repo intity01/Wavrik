@@ -19,7 +19,6 @@ class FileView(QWidget):
     folder_asked = pyqtSignal()
     tool_asked = pyqtSignal(str)
     tags_asked = pyqtSignal()
-    all_tools_asked = pyqtSignal()
     tools_toggled = pyqtSignal(bool)
 
     def __init__(self, item: FileItem, tools_open: bool):
@@ -90,7 +89,7 @@ class FileView(QWidget):
         for tool in TOOLS:
             section.rows.addWidget(button(t(f"tool.{tool}"), "flat", lambda name=tool: self.tool_asked.emit(name)))
         section.rows.addWidget(button(t("tool.tags"), "flat", self.tags_asked.emit))
-        section.rows.addWidget(button(t("tools.all"), "flat", self.all_tools_asked.emit))
+        section.rows.addWidget(label(t("tools.many"), "small", wrap=True))
         section.head.setChecked(is_open)
         section.toggled.connect(self.tools_toggled)
         self.column.addWidget(section)

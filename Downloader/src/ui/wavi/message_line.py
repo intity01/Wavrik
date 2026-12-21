@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QHBoxLayout, QWidget
 
+from . import voice
 from .widgets import button, label, set_kind
 
 _HEIGHT, _EMPTY = 40, 16
@@ -24,6 +25,8 @@ class MessageLine(QWidget):
         self.say("")
 
     def say(self, text: str, role: str = "small", action: str = "", callback=None) -> None:
+        if text != self.text.text():  # It is written again whenever the page changes.
+            voice.say(self, text)
         self.text.setText(text)
         self.text.setAccessibleName(text)
         set_kind(self.text, role, "role")

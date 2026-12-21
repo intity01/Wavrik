@@ -48,6 +48,8 @@ DARK = {
     "danger": "#FF9C8F",
 }
 
+CONTRAST = dict(DARK)
+
 # The time badge sits on pictures, so it looks the same in both themes.
 BADGE_BACKGROUND = "#171315"
 BADGE_TEXT = "#FFFFFF"
@@ -55,26 +57,9 @@ BADGE_TEXT = "#FFFFFF"
 # The app icon, the same in both themes: assets/icon/wavrik.svg.
 BRAND = {"tile": "#D9497F", "ink": "#0E1116", "eye": "#FFFFFF"}
 
-# Camelot wheel position 1..12 -> hue. The same hue marks the minor (A) and major (B) key at that position.
-KEY_HUES = (
-    "#2BB3A3", "#3BAA5C", "#7DB63A", "#C9B227", "#E39A2A", "#E5713A",
-    "#E0554F", "#D9497F", "#B04FBF", "#7D5CD6", "#4C72DB", "#2F9BD6",
-)
-
 THEMES = ("light", "dark")
 
 
 def palette(theme: str = "light") -> dict[str, str]:
-    return DARK if theme == "dark" else LIGHT
-
-
-def key_tint(hex_color: str, theme: str = "light") -> str:
-    """Blend a key hue toward the theme surface so text on it stays readable."""
-    base = 0x171315 if theme == "dark" else 0xFFFBFA
-    weight = 0.22 if theme == "dark" else 0.16
-    value = int(hex_color.lstrip("#"), 16)
-    channels = []
-    for shift in (16, 8, 0):
-        c, b = (value >> shift) & 255, (base >> shift) & 255
-        channels.append(round(c * weight + b * (1 - weight)))
-    return "#{:02X}{:02X}{:02X}".format(*channels)
+    """`contrast` is filled from Windows when a contrast theme is on."""
+    return {"dark": DARK, "contrast": CONTRAST}.get(theme, LIGHT)

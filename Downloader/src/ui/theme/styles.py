@@ -8,14 +8,16 @@ from pathlib import Path
 from PyQt6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PyQt6.QtWidgets import QApplication
 
-from . import key_colors, qss_base, qss_controls, qss_layout, qss_wavi
-from .tokens import THEMES, palette
+from . import qss_base, qss_controls, qss_layout, qss_wavi
+from .contrast import active_theme
+from .contrast import build_qss as build_contrast
+from .tokens import palette
 
 _FONT_LOADED = False
 
 
 def applyTheme(window, config=None) -> None:
-    theme = _theme_name(config)
+    theme = active_theme(config)
     tokens = palette(theme)
     accent = tokens["accent"]
     app = QApplication.instance()
@@ -29,8 +31,8 @@ def applyTheme(window, config=None) -> None:
         qss_base.build(tokens, accent)
         + qss_controls.build(tokens, accent)
         + qss_layout.build(tokens, accent)
-        + key_colors.build_qss(theme)
         + qss_wavi.build(tokens)
+        + (build_contrast(tokens) if theme == "contrast" else "")
     )
 
     window.setStyleSheet(styles)
@@ -44,11 +46,6 @@ def _with_accent(colors: QPalette, tokens: dict[str, str]) -> QPalette:
     colors.setColor(QPalette.ColorRole.Highlight, QColor(tokens["accent"]))
     colors.setColor(QPalette.ColorRole.HighlightedText, QColor(tokens["accent_text"]))
     return colors
-
-
-def _theme_name(config) -> str:
-    theme = config.get("theme", "light") if config is not None else "light"
-    return theme if theme in THEMES else "light"
 
 
 def getFont(size: int = 10, isBold: bool = False) -> QFont:

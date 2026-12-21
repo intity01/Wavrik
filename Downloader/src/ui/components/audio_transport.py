@@ -86,6 +86,8 @@ class AudioTransportController(QObject):
         self._current_source = self._source_b = self._pending_seek_ms = self._pending_seek_b_ms = None
         self._stem_name, self._audition_label, self._active_slot = "", "", "A"
         self.stop()
+        for player in (self._player_a, self._player_b):
+            _call(player, "setSource", QUrl())  # Windows keeps a file locked while a player holds it.
         self.auditionChanged.emit("")
     def setSlotB(self, path: str | Path | None) -> None:
         old_b, self._slot_b = self._slot_b, (Path(path) if path else None)

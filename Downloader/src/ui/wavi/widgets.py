@@ -6,6 +6,7 @@ from PyQt6.QtCore import QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter
 from PyQt6.QtWidgets import QLabel, QPushButton, QSizePolicy, QWidget
 
+from src.ui.components.controls import RingButton
 from src.ui.theme.paint import (
     centered,
     colors,
@@ -22,7 +23,7 @@ from .thumbs import picture
 
 
 def button(text: str, kind: str = "flat", on_click=None) -> QPushButton:
-    widget = QPushButton(text)
+    widget = RingButton(text)
     widget.setProperty("wavi", kind)
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     widget.setAutoDefault(True)  # Enter presses the focused button, as Space does.

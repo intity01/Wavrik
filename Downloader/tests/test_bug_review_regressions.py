@@ -11,26 +11,11 @@ import pytest
 from src.core.config import Config
 from src.domain import yt_download
 from src.domain.models import DownloadPreset, JobState, MediaType
-from src.services.audio_lyrics import format_lrc_timestamp, format_srt_timestamp
-from src.ui.pages.audio_tools_page import AudioToolsInterface
-from src.ui.workers.audio_worker import AudioToolSignals
 from src.ui.workers.update_worker import CheckUpdateWorker, DownloadUpdateWorker, UpdateSignals
 
 
-@pytest.mark.parametrize(
-    ("seconds", "expected"),
-    [(0, "[00:00.00]"), (59.996, "[01:00.00]"), (119.996, "[02:00.00]"), (75.5, "[01:15.50]")],
-)
-def test_lrc_timestamp_never_renders_sixty_seconds(seconds, expected):
-    assert format_lrc_timestamp(seconds) == expected
 
 
-@pytest.mark.parametrize(
-    ("seconds", "expected"),
-    [(1.2, "00:00:01,200"), (59.9996, "00:01:00,000"), (3661.001, "01:01:01,001")],
-)
-def test_srt_timestamp_rounds_milliseconds(seconds, expected):
-    assert format_srt_timestamp(seconds) == expected
 
 
 def test_failed_analysis_placeholder_is_not_cached(history, tmp_path: Path):
@@ -72,25 +57,6 @@ def test_update_workers_report_unexpected_errors(qtbot, make_worker):
     assert "update" in blocker.args[0].lower()
 
 
-def test_superseded_job_results_are_ignored(qtbot, config, history, tmp_path: Path):
-    first, second = tmp_path / "a.wav", tmp_path / "b.wav"
-    first.write_bytes(b"RIFF")
-    second.write_bytes(b"RIFF")
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    cached = {"key": "D major", "bpm": 100.0, "camelot": "10B"}
-    page.loadFile(first, cached=cached)
-
-    stale = AudioToolSignals()
-    stale.analyzed.connect(page._on_analyzed)
-    page._signals = stale
-    page.loadFile(second, cached=cached)
-
-    completed: list[dict] = []
-    page.analysisCompleted.connect(completed.append)
-    stale.analyzed.emit({"key": "A minor", "bpm": 70.0, "camelot": "8A"})
-    assert completed == []
-    assert page._source == second
 
 
 class _CancelEvent(threading.Event):

@@ -7,7 +7,7 @@ def build(tokens: dict[str, str], accent: str) -> str:
     accent_bg = tokens.get("accent_surface", "#112926")
     accent_bd = tokens.get("accent_border", "#1F4F48")
     return f"""
-    QMainWindow, QWidget#AppRoot, QStackedWidget {{ background: {tokens['bg']}; color: {tokens['text']}; }}
+    QMainWindow, QDialog, QWidget#AppRoot, QWidget#AppShell, QStackedWidget {{ background: {tokens['bg']}; color: {tokens['text']}; }}
     QWidget {{ color: {tokens['text']}; font-family: "Inter", "Leelawadee UI", "Segoe UI", ".SF Pro Text"; font-size: 10pt; }}
     QLabel#BrandTitle {{ font-size: 12pt; font-weight: 800; color: {tokens['text']}; }}
     QLabel#BrandSubtitle {{ font-size: 9pt; color: {tokens['text_subtle']}; }}
@@ -18,7 +18,7 @@ def build(tokens: dict[str, str], accent: str) -> str:
     QLabel#SectionTitle {{ font-size: 11pt; font-weight: 700; color: {tokens['text']}; }}
     QLabel#SectionDesc {{ font-size: 9pt; color: {tokens['text_muted']}; }}
     QLabel#MonoValue {{ font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace; font-size: 9pt; font-weight: 600; color: {tokens['text']}; }}
-    QLabel#CategoryPill, QLabel#StepBadge {{ font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace; font-size: 9pt; font-weight: 700; color: {accent}; background: {accent_bg}; border: 1px solid {accent_bd}; border-radius: 4px; padding: 2px 7px; }}
+    QLabel#CategoryPill {{ font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace; font-size: 9pt; font-weight: 700; color: {accent}; background: {accent_bg}; border: 1px solid {accent_bd}; border-radius: 4px; padding: 2px 7px; }}
     QLabel#NeutralBadge {{ font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace; font-size: 9pt; font-weight: 600; color: {tokens['text_muted']}; background: {tokens['panel']}; border: 1px solid {tokens['border']}; border-radius: 4px; padding: 2px 6px; }}
     QLabel#ExperimentalBadge {{ color: {tokens['warning']}; background: {tokens['panel']}; border: 1px solid {tokens['border']}; border-radius: 4px; padding: 2px 6px; font-size: 9pt; font-weight: 600; }}
     QLabel#InlineError {{ color: {tokens['danger']}; font-size: 9pt; font-weight: 600; }}

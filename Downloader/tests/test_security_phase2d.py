@@ -151,15 +151,14 @@ def test_c2_build_export_filename_strips_directory_traversal():
     assert build_export_filename("../../secret.wav", 0) == "secret_[0st].wav"
     assert build_export_filename("../../secret.wav", 2) == "secret_[+2st].wav"
     assert build_export_filename("C:\\Windows\\system32\\calc.exe", 2) == "calc_[+2st].wav"
-    assert build_export_filename("/etc/shadow", -3, target_key="A minor", fmt="mp3") == "shadow_[Key_Am_-3st].mp3"
+    assert build_export_filename("/etc/shadow", -3, fmt="mp3") == "shadow_[-3st].mp3"
 
 
 def test_c2_build_export_filename_slash_chord_and_dots():
-    # Slash chord notation like C/E Major must sanitize slash to prevent filename corruption/traversal
-    result = build_export_filename("track.mp3", 2, target_key="C/E Major")
+    result = build_export_filename("a/b\\track.mp3", 2, tempo_ratio=0.9)
     assert "/" not in result
     assert "\\" not in result
-    assert result == "track_[Key_C_E_+2st].wav"
+    assert result == "track_[+2st_90pct].wav"
     assert Path(result).name == result
 
     # Dots-only source should fall back to track

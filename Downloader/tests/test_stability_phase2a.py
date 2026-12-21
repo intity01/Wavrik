@@ -15,33 +15,10 @@ from src.domain.models import DownloadPreset, MediaType
 from src.domain.native_downloader import NativeDownloader
 from src.domain.yt_options import YtDownloadSettings, buildOptions
 from src.services.history_manager import HistoryManager
-from src.ui.components.batch_audio_dialog import BatchAudioDialog
-from src.ui.pages.audio_tools_page import AudioToolsInterface
 from src.ui.workers.audio_worker import AnalyzeAudioWorker, AudioToolSignals, PitchJob, RenderPitchWorker
 from src.ui.workers.stem_worker import StemSeparationWorker, StemSignals
 
 
-def test_a1_audio_tools_error_signals_and_busy_reset(qtbot, config, history, tmp_path: Path):
-    audio_file = tmp_path / "test.wav"
-    audio_file.write_bytes(b"RIFF" + b"\x00" * 100)
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    page.loadFile(audio_file)
-
-    assert page._signals is not None
-    # Verify error signal is actually connected to _on_error
-    assert page._signals.receivers(page._signals.error) > 0
-    assert page._signals.receivers(page._signals.analyzed) > 0
-
-    page._busy = True
-    page._signals.error.emit("Analysis crashed")
-    assert page._busy is False
-    assert page.statusLabel.text() == "Analysis crashed"
-    assert page.separateStemsBtn.isEnabled()
-    assert page.exportBtn.isEnabled()
-
-    page.cleanup()
-    assert page._busy is False
 
 
 def test_a3_resolve_output_ignores_temp_files(tmp_path: Path):
@@ -82,22 +59,6 @@ def test_a4_yt_dlp_options_ignoreerrors_false(tmp_path: Path):
     assert options.get("ignoreerrors") is False
 
 
-def test_a7_batch_audio_dialog_lifecycle(qtbot, config, tmp_path: Path):
-    src = tmp_path / "sample.wav"
-    src.write_bytes(b"audio data")
-    dialog = BatchAudioDialog([src], config)
-    qtbot.addWidget(dialog)
-
-    assert dialog._worker is None
-    # Simulate start batch
-    dialog._start_batch()
-    assert dialog._worker is not None
-    assert dialog.closeBtn.text() == "Cancel"
-
-    # Close dialog triggers _cancel_and_wait
-    dialog.reject()
-    assert dialog._worker is None
-    assert dialog.startBtn.isEnabled() or not dialog.isVisible()
 
 
 def test_a9_json_store_unique_temp_and_retry(tmp_path: Path, monkeypatch):
@@ -228,17 +189,6 @@ def test_a2_workers_cancellation(tmp_path: Path):
     assert len(emitted_stem) == 0
 
 
-def test_a2_audio_tools_cleanup_cancels_workers(qtbot, config, history):
-    # AudioToolsInterface cleanup cancels _activeWorker and _batchDialog
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    mock_worker = MagicMock()
-    page._activeWorker = mock_worker
-    mock_dialog = MagicMock()
-    page._batchDialog = mock_dialog
-    page.cleanup()
-    mock_worker.cancel.assert_called_once()
-    mock_dialog._cancel_and_wait.assert_called_once()
 
 
 def test_a3_resolve_output_and_thumbnail_survives_concurrent_file_deletion(tmp_path: Path, monkeypatch):
@@ -272,21 +222,6 @@ def test_a3_resolve_output_and_thumbnail_survives_concurrent_file_deletion(tmp_p
     assert resolved_thumb == thumb
 
 
-def test_a7_batch_audio_dialog_error_handling(qtbot, config, tmp_path: Path):
-    src = tmp_path / "track.wav"
-    src.write_bytes(b"data")
-    dialog = BatchAudioDialog([src], config)
-    qtbot.addWidget(dialog)
-
-    dialog._start_batch()
-    assert dialog._signals is not None
-
-    # Error signal displays error message in status
-    dialog._signals.error.emit("Failed to process track.wav: Test error")
-    assert "Failed to process track.wav" in dialog.status.text()
-
-    dialog.reject()
-    assert dialog._worker is None
 
 
 def test_a9_json_store_rapid_corrupt_backups_unique(tmp_path: Path):

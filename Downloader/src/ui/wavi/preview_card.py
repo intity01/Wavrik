@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from src.ui.theme.paint import colors, icon
 
-from . import formats
+from . import formats, voice
 from .inspector import LinkMeta
 from .widgets import LineLabel, Picture, icon_button, set_icon
 from .words import clock, t
@@ -20,6 +20,7 @@ class PreviewCard(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._said = ""
         frame = QFrame()
         frame.setObjectName("PreviewCard")
         self.picture = Picture(128, 72)
@@ -60,8 +61,13 @@ class PreviewCard(QWidget):
         self.more.setVisible(meta is not None)
         set_icon(self.more, "more", t("card.menu"))
         if not meta:
+            self._said = ""
             self.picture.show_picture("", "", "")
             return
+        words = f"{meta.title}, {self.kind.text()}"
+        if words != self._said:  # The card is drawn again when its picture arrives.
+            self._said = words
+            voice.say(self, words)
         badge = t("card.items", n=meta.count) if meta.count else clock(meta.duration) if meta.duration else ""
         self.picture.show_picture(thumb, "stack" if meta.count else "note" if meta.sound else "film", badge)
 

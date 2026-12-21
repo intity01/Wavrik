@@ -1,23 +1,14 @@
-"""The panel on the right: a title, a way out, and one view below them."""
+"""The panel on the right: a title, a way out, one view below them, and its main button kept in sight."""
 
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (
-    QFrame,
-    QHBoxLayout,
-    QScrollArea,
-    QSplitter,
-    QSplitterHandle,
-    QVBoxLayout,
-    QWidget,
-)
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from .widgets import icon_button, label, set_icon
 from .words import t
 
 MIN_WIDTH, MAX_WIDTH, WIDTH = 280, 440, 320
-_GRID, _KEY_STEP = 8, 16
 
 
 class SidePanel(QFrame):
@@ -43,6 +34,9 @@ class SidePanel(QFrame):
         column.setSpacing(8)
         column.addLayout(self._head())
         column.addWidget(self.scroll, 1)
+        self.foot = QVBoxLayout()
+        self.foot.setContentsMargins(24, 0, 24, 16)
+        column.addLayout(self.foot)
 
     def _head(self) -> QHBoxLayout:
         titles = QVBoxLayout()
@@ -61,9 +55,13 @@ class SidePanel(QFrame):
     def retranslate(self) -> None:
         set_icon(self.back, "back", t("back"))
         set_icon(self.close_button, "x", t("close"))
+        self.parentWidget().handle(1).setAccessibleName(t("panel.width"))
 
     def show_view(self, view: QWidget, title: str, sub: str = "", back: bool = False) -> None:
-        """Views are built fresh, so they always show the current state, language and colours."""
+        """Views are built fresh, so they always show the current state, language and colours.
+
+        A view's `footer`, its main button, stays below the part that scrolls, so it is never out of sight.
+        """
         body = QWidget()
         body.setObjectName("PanelBody")
         column = QVBoxLayout(body)
@@ -74,62 +72,16 @@ class SidePanel(QFrame):
             old.hide()
             old.deleteLater()  # A button in the old view may be what asked for the new one.
         self.scroll.setWidget(body)
+        while self.foot.count():
+            gone = self.foot.takeAt(0).widget()
+            gone.hide()
+            gone.deleteLater()
+        if footer := getattr(view, "footer", None):
+            self.foot.addWidget(footer)
         self.title.setText(title)
+        self.setAccessibleName(title)
         self.sub.setText(sub)
         self.sub.setVisible(bool(sub))
         self.back.setVisible(back)
         self.close_button.setVisible(not back)
         self.layout().itemAt(0).layout().setContentsMargins(16 if back else 24, 0, 16, 0)
-
-
-class _Handle(QSplitterHandle):
-    """Drag, or focus it and use the arrow keys."""
-
-    def __init__(self, orientation, parent):
-        super().__init__(orientation, parent)
-        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
-        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
-
-    def keyPressEvent(self, event) -> None:
-        step = {Qt.Key.Key_Left: _KEY_STEP, Qt.Key.Key_Right: -_KEY_STEP}.get(event.key())
-        if step is None:
-            super().keyPressEvent(event)
-        else:
-            self.splitter().set_panel_width(self.splitter().panel_width() + step)
-
-
-class WorkArea(QSplitter):
-    """The list, and the panel beside it."""
-
-    resized = pyqtSignal(int)
-
-    def __init__(self, left: QWidget, panel: SidePanel):
-        super().__init__(Qt.Orientation.Horizontal)
-        self.setObjectName("WorkArea")
-        self.setHandleWidth(_GRID)
-        self.setChildrenCollapsible(False)
-        self.addWidget(left)
-        self.addWidget(panel)
-        self.setStretchFactor(0, 1)
-        self.setStretchFactor(1, 0)
-        self._width = WIDTH
-        self.splitterMoved.connect(lambda _pos, _index: self._keep(self.widget(1).width()))
-
-    def createHandle(self) -> QSplitterHandle:
-        return _Handle(self.orientation(), self)
-
-    def panel_width(self) -> int:
-        return self._width
-
-    def set_panel_width(self, width: int) -> None:
-        self._keep(width)
-        self.setSizes([max(0, self.width() - self._width - _GRID), self._width])
-
-    def _keep(self, width: int) -> None:
-        self._width = max(MIN_WIDTH, min(MAX_WIDTH, round(width / _GRID) * _GRID))
-        self.resized.emit(self._width)
-
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)
-        if self.widget(1).isVisible():
-            self.setSizes([max(0, self.width() - self._width - _GRID), self._width])

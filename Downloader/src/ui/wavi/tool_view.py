@@ -5,8 +5,9 @@ from __future__ import annotations
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QButtonGroup, QVBoxLayout, QWidget
 
+from .items import FileItem
 from .marks import Radio
-from .sound_tools import Choice, choices
+from .sound_tools import TOOLS, Choice, choices
 from .widgets import button, label
 from .words import t
 
@@ -14,9 +15,10 @@ from .words import t
 class ToolView(QWidget):
     started = pyqtSignal(str, str)
 
-    def __init__(self, tool: str, path: str):
+    def __init__(self, tool: str, items: list[FileItem]):
         super().__init__()
-        self._tool, self._choices = tool, choices(tool, path)
+        self._tool = tool
+        self._choices = choices(tool, items[0].path) if len(items) == 1 else TOOLS[tool]
         self.group = QButtonGroup(self)
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 0, 0, 0)
@@ -25,9 +27,8 @@ class ToolView(QWidget):
         for number, choice in enumerate(self._choices):
             column.addWidget(self._radio(number, choice))
             column.addWidget(_indented(self._note(choice)))
-        column.addSpacing(8)
-        self.start = button(t("tool.start"), "primary", self._start)
-        column.addWidget(self.start)
+        words = t("tool.start") if len(items) == 1 else t("many.start", n=len(items))
+        self.footer = button(words, "primary", self._start)
 
     def _radio(self, number: int, choice: Choice) -> Radio:
         radio = Radio(t(choice.text) if "." in choice.text else choice.text)
@@ -45,5 +46,5 @@ class ToolView(QWidget):
 
 def _indented(text: str) -> QWidget:
     note = label(text, "small", wrap=True)
-    note.setContentsMargins(26, 0, 0, 0)
+    note.setContentsMargins(34, 0, 0, 0)  # Under the words of the choice.
     return note

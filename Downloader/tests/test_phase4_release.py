@@ -11,8 +11,6 @@ from src.core.config import Config
 from src.domain.models import DownloadPreset, MediaType
 from src.domain.native_file import download_file
 from src.services.audio_stems import is_separator_available, separate_stems
-from src.ui.i18n import tr
-from src.ui.pages.audio_tools_presenter import start_stem_separation, update_stem_guidance
 
 
 def test_version_bump_consistency():
@@ -106,41 +104,3 @@ def test_separator_availability_and_service_error(tmp_path: Path):
                 separate_stems(dummy_wav, tmp_path, mode="roformer_ensemble")
 
 
-def test_stem_separation_detection_and_guidance(qtbot):
-    from PyQt6.QtWidgets import QLabel, QWidget
-    from src.ui.components.controls import ComboBox, PushButton
-
-    page = QWidget()
-    page._source = Path("dummy.wav")
-    page._busy = False
-    page._lang = "en"
-    page.statusLabel = QLabel()
-    page.stemNoticeLabel = QLabel()
-    page.stemModeCombo = ComboBox()
-    page.separateStemsBtn = PushButton("Separate")
-    page.stemModeCombo.addItem("RoFormer AI", "roformer_ensemble")
-    page.stemModeCombo.addItem("DSP Mode", "dsp_2stem")
-
-    # When audio-separator is missing
-    with patch("src.ui.pages.audio_tools_presenter.is_separator_available", return_value=False):
-        page.stemModeCombo.setCurrentIndex(0)  # roformer_ensemble
-        update_stem_guidance(page)
-        assert page.stemNoticeLabel.isVisible()
-        assert "audio-separator" in page.stemNoticeLabel.text()
-
-        # Attempting to start stem separation must not proceed
-        start_stem_separation(page)
-        assert not page._busy
-        assert "audio-separator" in page.statusLabel.text()
-
-        # Switch to DSP mode
-        page.stemModeCombo.setCurrentIndex(1)  # dsp_2stem
-        update_stem_guidance(page)
-        assert not page.stemNoticeLabel.isVisible()
-
-    # Verify localized guidance strings
-    en_msg = tr("at.ai_separator_required", "en")
-    th_msg = tr("at.ai_separator_required", "th")
-    assert "audio-separator" in en_msg
-    assert "audio-separator" in th_msg
-    assert len(th_msg) > 10

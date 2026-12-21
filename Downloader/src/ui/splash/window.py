@@ -9,6 +9,7 @@ from PyQt6.QtCore import QPropertyAnimation, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPen
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from src.ui.theme.contrast import active_theme
 from src.ui.theme.tokens import palette
 
 from . import mark
@@ -29,7 +30,7 @@ class Splash(QWidget):
         self.setWindowIcon(QIcon(str(_ICON)))
         self.setFixedSize(_SIDE, _SIDE)
         self._config, self.still, self._broken = config, still, False
-        self._colors = palette(config.get("theme", "light"))
+        self._colors = palette(active_theme(config))
         self._started, self._resting, self._fade = 0.0, 0.0, None
         self._text: QLabel | None = None
         self._buttons: list[QPushButton] = []
@@ -100,7 +101,9 @@ class Splash(QWidget):
         column.addLayout(self._row)
 
     def _button(self, text: str, action) -> QPushButton:
-        button = QPushButton(text)
+        from src.ui.components.controls import RingButton
+
+        button = RingButton(text)
         button.setProperty("wavi", "secondary" if self._row.count() else "primary")
         button.setCursor(Qt.CursorShape.PointingHandCursor)
         button.clicked.connect(action)
