@@ -1,6 +1,6 @@
 # PROJECT_RULES.md — Wavi
 
-ปรับให้ตรงกับแอปรุ่น 2.5.0 (หน้าต่าง Wavi) หน้าตาของแต่ละส่วนอยู่ใน [DESIGN.md](DESIGN.md)
+ปรับให้ตรงกับแอปรุ่น 2.6.0 (หน้าต่าง Wavi) หน้าตาของแต่ละส่วนอยู่ใน [DESIGN.md](DESIGN.md)
 
 กฎนี้เป็นแหล่งอ้างอิงหลัก โดยเรียงความสำคัญ: security/data integrity → correctness → accessibility/UX → maintainability → performance → visual polish
 

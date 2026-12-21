@@ -1,6 +1,6 @@
 # Design System — Wavi
 
-ตรงกับแอปรุ่น 2.5.0
+ตรงกับแอปรุ่น 2.6.0
 
 ## Product scene
 
