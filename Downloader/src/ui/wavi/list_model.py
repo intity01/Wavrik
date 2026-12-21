@@ -16,6 +16,7 @@ class FileModel(QAbstractListModel):
         self.items: list[FileItem] = []
         self.shown: list[FileItem] = []
         self.query = ""
+        self.marked: list[FileItem] = []
 
     def rowCount(self, parent=QModelIndex()) -> int:
         return 0 if parent.isValid() else len(self.shown)
@@ -31,8 +32,12 @@ class FileModel(QAbstractListModel):
         if role == Qt.ItemDataRole.AccessibleTextRole:
             percent = f"{int(item.percent)}%" if item.state == "load" else ""
             key = t("row.key", key=item.key) if item.key else ""
-            return ", ".join(part for part in (item.title, item.detail(), percent, key) if part)
+            chosen = t("list.chosen") if len(self.marked) > 1 and any(one is item for one in self.marked) else ""
+            return ", ".join(part for part in (item.title, chosen, item.detail(), percent, key) if part)
         return None
+
+    def set_marked(self, items: list[FileItem]) -> None:
+        self.marked = items
 
     def set_items(self, items: list[FileItem]) -> None:
         self.beginResetModel()

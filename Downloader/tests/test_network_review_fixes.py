@@ -29,7 +29,6 @@ from src.domain.turbo_segment import download_segment
 from src.domain.turbo_settings import TurboRequests, TurboSettings
 from src.domain.turbo_stream import download_turbo_stream
 from src.services import platform_actions
-from src.services.audio_batch import BatchJobConfig, process_batch_file
 from src.services.audio_stems import _read_pcm16, _write_pcm16
 from src.services.audio_stems_4stem import _extract_4stem_dsp
 from src.services.audio_stems_dsp import run_dsp_filter
@@ -557,29 +556,7 @@ def test_failed_ffmpeg_falls_through_to_numpy_fallback(tmp_path: Path):
 # H. Batch export naming
 # ---------------------------------------------------------------------------
 
-def _batch_names(tmp_path: Path, known_key: str, ratio: float, known_bpm: float = 0.0) -> str:
-    tmp_path.mkdir(parents=True, exist_ok=True)
-    source = tmp_path / "track.wav"
-    source.write_bytes(b"x")
-    cfg = BatchJobConfig(semitones=-2, tempo_ratio=ratio, output_dir=tmp_path / "out")
-
-    def fake_render(_src, dest, _semitones, _opts, cancel_check=None):
-        Path(dest).write_bytes(b"x")
-        return Path(dest)
-
-    with patch("src.services.audio_batch.render_audio_clip", side_effect=fake_render):
-        return process_batch_file(source, cfg, known_key, known_bpm=known_bpm).name
 
 
-@pytest.mark.parametrize("key", ["", "unknown", "Unknown key", "--", "None"])
-def test_batch_export_is_untagged_when_key_is_unknown(tmp_path: Path, key):
-    name = _batch_names(tmp_path, key, ratio=1.1)
-    assert name == "track_[-2st].wav"
-    assert "BPM" not in name and "Key" not in name
 
 
-def test_batch_export_tags_only_known_key_and_bpm(tmp_path: Path):
-    name = _batch_names(tmp_path, "C major", ratio=1.0)
-    assert name.startswith("track_[Key_") and "BPM" not in name
-    assert "110BPM" in _batch_names(tmp_path / "b", "C major", ratio=1.1, known_bpm=100.0)
-    assert "120BPM" not in _batch_names(tmp_path / "c", "C major", ratio=1.0)

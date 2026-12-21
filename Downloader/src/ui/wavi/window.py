@@ -22,18 +22,20 @@ from .key_reader import KeyReader
 from .link_bar import LinkBar
 from .link_flow import LinkFlow
 from .link_view import LinkView
-from .list_control import ListControl, Runner
+from .list_control import ListControl
 from .list_model import FileModel
 from .message_line import MessageLine
 from .panel_control import PanelControl
 from .preview_card import PreviewCard
-from .side_panel import SidePanel, WorkArea
+from .runner import Runner
 from .sign_in_actions import SignInActions
 from .sound_tools import SoundTools
+from .system_colors import SystemColors
 from .thumbs import Thumbs
 from .toast import DropOverlay, Toast
 from .update_strip import UpdateStrip
 from .versions import Versions
+from .work_area import SidePanel, WorkArea
 from .words import set_language, t
 
 _ICON = Path(__file__).parents[2] / "core" / "app.ico"
@@ -55,7 +57,7 @@ class WaviWindow(QWidget):
         self.flow.auto_start = bool(self.config.get("pasteStarts", False))
         self.flow.idle()
         keys.install(self)
-        self.intake = intake.Intake(self)
+        self.intake, self.system = intake.Intake(self), SystemColors(self)
         memory.restore(self)
         self.inspector.warm_up()
         self.versions.start()
@@ -74,16 +76,14 @@ class WaviWindow(QWidget):
         self.news, self.bar, self.message, self.card = UpdateStrip(), LinkBar(), MessageLine(), PreviewCard()
         self.bar.set_format(formats.saved_key(self.config))
         self.files, self.empty, self.panel = FileList(self.model), EmptyView(), SidePanel()
-        left = QWidget()
-        self.pages = QStackedLayout(left)
+        self.pages = QStackedLayout(left := QWidget())
         left.setContentsMargins(8, 0, 0, 0)
         self.pages.addWidget(self.files)
         self.pages.addWidget(self.empty)
         self.area = WorkArea(left, self.panel)
         self.panel.hide()
-        column = QVBoxLayout(self)
+        column = QVBoxLayout(self, spacing=0)
         column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(0)
         for widget in (self.news, self.bar, self.message, self.card):
             column.addWidget(widget)
         column.addWidget(self.area, 1)

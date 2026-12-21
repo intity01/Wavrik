@@ -13,13 +13,10 @@ from unittest.mock import MagicMock, patch
 from PyQt6.QtMultimedia import QMediaPlayer
 
 from src.core.process import is_cancellation_requested, kill_process_tree, run_cancellable_process
-from src.services.audio_batch import BatchJobConfig
 from src.services.audio_pitch import render_audio_clip
 from src.services.audio_stems import separate_stems
 from src.ui.components.audio_transport import AudioTransportController
-from src.ui.pages.audio_tools_page import AudioToolsInterface
 from src.ui.workers.audio_worker import AudioToolSignals, PitchJob, RenderPitchWorker
-from src.ui.workers.batch_worker import BatchAudioSignals, BatchAudioWorker
 from src.ui.workers.stem_worker import StemSeparationWorker, StemSignals
 
 
@@ -191,38 +188,6 @@ def test_a5_separate_stems_direct_cancellation(tmp_path: Path):
         assert "cancelled" in str(exc).lower()
 
 
-def test_a5_batch_audio_worker_cancellation(tmp_path: Path):
-    f1 = _create_wav(tmp_path / "b1.wav")
-    f2 = _create_wav(tmp_path / "b2.wav")
-    f3 = _create_wav(tmp_path / "b3.wav")
-
-    cfg = BatchJobConfig(semitones=2, output_dir=tmp_path / "out")
-    signals = BatchAudioSignals()
-    item_mock, finish_mock, err_mock = MagicMock(), MagicMock(), MagicMock()
-    signals.itemProcessed.connect(item_mock)
-    signals.finished.connect(finish_mock)
-    signals.error.connect(err_mock)
-
-    worker = BatchAudioWorker([f1, f2, f3], cfg, signals)
-
-    # Cancel after 1 item processed
-    processed_count = 0
-
-    def fake_process(src, cfg, key, cancel_check=None):
-        nonlocal processed_count
-        processed_count += 1
-        assert cancel_check is not None
-        if processed_count == 1:
-            worker.cancel()
-        return src
-
-    with patch("src.ui.workers.batch_worker.process_batch_file", side_effect=fake_process):
-        worker.run()
-
-    assert processed_count == 1
-    assert item_mock.call_count == 1
-    finish_mock.assert_called_once_with(1, 0)
-    assert not err_mock.called
 
 
 def test_a8_transport_smooth_seeking_no_reload(tmp_path: Path):
@@ -322,30 +287,6 @@ def test_a8_transport_toggle_ab_preserves_position(tmp_path: Path):
     mock_player.setPosition.assert_called_with(17500)
 
 
-def test_a8_audio_tools_seek_on_active_slot_b(qtbot, config, history, tmp_path: Path):
-    wav_a = _create_wav(tmp_path / "orig.wav")
-    wav_b = _create_wav(tmp_path / "preview.wav")
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-
-    page.loadFile(wav_a, {"key": "C major", "bpm": 120.0})
-    page.transport.setSlotB(wav_b)
-
-    mock_player = MagicMock()
-    mock_player.playbackState.return_value = QMediaPlayer.PlaybackState.PlayingState
-    mock_player.mediaStatus.return_value = QMediaPlayer.MediaStatus.LoadedMedia
-    page.transport._player = mock_player
-
-    page.transport.playSlot("B", 5.0)
-    assert page.transport.activeSlot() == "B"
-    assert page.transport.isPlaying()
-
-    # Waveform seek requested while playing Slot B
-    page._on_seek_requested(22.0)
-    assert "0:22" in page.statusLabel.text()
-    # Verified it sought Slot B directly without resetting or forcing Slot A
-    assert page.transport.activeSlot() == "B"
-    mock_player.setPosition.assert_called_with(22000)
 
 
 def test_a14_history_manager_get_cached_analysis(history, tmp_path: Path):
@@ -375,62 +316,10 @@ def test_a14_history_manager_get_cached_analysis(history, tmp_path: Path):
     assert cached_case["key"] == "F# minor"
 
 
-def test_a14_audio_tools_instant_cache_hit(qtbot, config, history, tmp_path: Path):
-    track = _create_wav(tmp_path / "cached_track.wav")
-    analysis = {
-        "key": "A minor",
-        "bpm": 125.0,
-        "camelot": "8A",
-        "confidence": 95,
-        "section_summary": "Stable: A minor",
-        "peaks": [0.1, 0.4, 0.8],
-        "duration_sec": 30.0,
-    }
-
-    # Add entry to history with analysis
-    history.addEntry("http://example.com/track", "Track", "audio", "WAV", str(track), True, 1000)
-    history.updateAnalysis(str(track), analysis)
-
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-
-    with patch.object(page, "_reanalyze") as mock_reanalyze:
-        # Load without providing cached dict argument
-        page.loadFile(track)
-        # Should NOT trigger DSP re-analysis!
-        assert not mock_reanalyze.called
-
-    assert not page._busy
-    assert page.detectedKeyCombo.currentText() == "A minor"
-    assert page.bpmSpin.value() == 125.0
-    assert "8A" in page.camelotLabel.text()
 
 
-def test_a14_audio_tools_cache_miss_triggers_reanalyze(qtbot, config, history, tmp_path: Path):
-    track = _create_wav(tmp_path / "uncached_track.wav")
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-
-    with patch.object(page, "_reanalyze") as mock_reanalyze:
-        page.loadFile(track)
-        assert mock_reanalyze.called
 
 
-def test_a14_audio_tools_on_analyzed_updates_history(qtbot, config, history, tmp_path: Path):
-    track = _create_wav(tmp_path / "fresh_track.wav")
-    history.addEntry("http://example.com/fresh", "Fresh", "audio", "WAV", str(track), True, 500)
-
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    page._source = track
-
-    new_analysis = {"key": "D major", "bpm": 130.0, "camelot": "10B"}
-    page._on_analyzed(new_analysis)
-
-    cached = history.getCachedAnalysis(track)
-    assert cached is not None
-    assert cached["key"] == "D major"
-    assert cached["bpm"] == 130.0
 
 
 def test_a5_stem_separation_event_token_cancellation(tmp_path: Path):
@@ -482,27 +371,6 @@ def test_a8_transport_set_slot_b_none_cleans_source_and_resets_slot(tmp_path: Pa
     assert not transport.isPlaying()
 
 
-def test_a8_audio_tools_seek_while_stopped(qtbot, config, history, tmp_path: Path):
-    wav = _create_wav(tmp_path / "stop_seek.wav")
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    page.loadFile(wav, {"key": "C major", "bpm": 120.0})
-
-    mock_player = MagicMock()
-    mock_player.playbackState.return_value = QMediaPlayer.PlaybackState.StoppedState
-    mock_player.mediaStatus.return_value = QMediaPlayer.MediaStatus.LoadedMedia
-    page.transport._player = mock_player
-
-    # Case 1: Before initial playback, waveform seek records pending seek
-    page._on_seek_requested(18.0)
-    assert "0:18" in page.statusLabel.text()
-    assert page.transport._pending_seek_ms == 18000
-
-    # Case 2: When source is loaded in transport, seeking while stopped calls setPosition directly
-    page.transport._current_source = wav
-    page._on_seek_requested(24.0)
-    assert "0:24" in page.statusLabel.text()
-    mock_player.setPosition.assert_called_with(24000)
 
 
 def test_a8_transport_preserves_pending_seek_when_play_without_time(tmp_path: Path):
@@ -553,17 +421,3 @@ def test_a14_history_manager_get_cached_empty_or_none(history):
     assert history.getCachedAnalysis("") is None
 
 
-def test_a8_cleanup_stops_transport(qtbot, config, history, tmp_path: Path):
-    wav = _create_wav(tmp_path / "cleanup_test.wav")
-    page = AudioToolsInterface(config, history)
-    qtbot.addWidget(page)
-    page.loadFile(wav, {"key": "C major", "bpm": 120.0})
-
-    mock_player = MagicMock()
-    mock_player.playbackState.return_value = QMediaPlayer.PlaybackState.PlayingState
-    page.transport._player = mock_player
-    page.transport._playing = True
-
-    page.cleanup()
-    assert not page.transport.isPlaying()
-    assert mock_player.stop.called

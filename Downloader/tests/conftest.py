@@ -87,3 +87,13 @@ def asked_pictures(monkeypatch) -> list[tuple[str, str]]:
     asked: list[tuple[str, str]] = []
     monkeypatch.setattr("src.ui.wavi.thumbs.Thumbs._start", lambda _self, url, image, _use: asked.append((url, image)))
     return asked
+
+
+@pytest.fixture(autouse=True)
+def spoken(monkeypatch) -> list[str]:
+    """A screen reader on this computer must not hear the tests."""
+    from src.ui.wavi import voice
+
+    words: list[str] = []
+    monkeypatch.setattr(voice, "speak", lambda _window, text: words.append(text))
+    return words

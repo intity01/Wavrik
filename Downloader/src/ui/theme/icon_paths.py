@@ -18,6 +18,8 @@ UI_PATHS: dict[str, str] = {
     "up": "M3 13l7-7 7 7-1.6 1.6-5.4-5.4-5.4 5.4z",
     "next": "M7 3l7 7-7 7-1.6-1.6L10.8 10 5.4 4.6z",
     "warn": "M10 1 19.5 18H.5zM9 7v5h2V7zM9 14v2h2v-2z",
+    "minus": "M3 9h14v2H3z",
+    "plus": "M9 3h2v6h6v2h-6v6H9v-6H3V9h6z",
     "ok": "M8 13.2 4.2 9.4 2.6 11 8 16.4 17.6 6.8 16 5.2z",
     "note": "M7 3l10-2v11.5a3 3 0 1 1-2-2.8V5.4L9 6.6v8.9a3 3 0 1 1-2-2.8z",
     "film": "M2 3h16v14H2zM4 5v2h2V5zm0 4v2h2V9zm0 4v2h2v-2zm10-8v2h2V5zm0 4v2h2V9zm0 4v2h2v-2zM8 5v10h4V5z",

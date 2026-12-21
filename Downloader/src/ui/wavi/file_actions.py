@@ -37,6 +37,8 @@ class FileActions(QObject):
             menu.addAction(t("row.open") + "\tEnter", lambda: self.opened.emit(item))
             menu.addAction(t("row.player"), lambda: self.launch(item))
             menu.addAction(t("row.folder"), lambda: self.folder(item))
+        elif item.busy:
+            menu.addAction(t("row.stop"), lambda: self.act("stop", item, point))
         else:
             menu.addAction(t("row.retry" if item.state == "fail" else "row.resume"), lambda: self._downloads.start(item))
         if item.url:

@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from . import voice
 from .motion import Mascot
 from .widgets import button, label
 from .words import t
@@ -52,6 +53,7 @@ class Toast(QFrame):
         self.place()
         self.show()
         self.raise_()
+        voice.say(self, text)
         self._timer.start(_WITH_ACTION_MS if action else _PLAIN_MS)
 
     def place(self) -> None:

@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QRect, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QStyle, QStyledItemDelegate
+from PyQt6.QtGui import QColor, QFontMetrics, QPainter
+from PyQt6.QtWidgets import QStyle, QStyledItemDelegate, QToolTip
 
-from src.ui.theme.paint import centered, colors, draw_icon, draw_mascot, draw_ribbon, font, rounded
+from src.ui.theme.paint import centered, colors, draw_icon, draw_mascot, draw_plate, draw_ribbon, draw_ring, font, rounded
 
 from .items import FileItem
 from .list_model import ITEM
 from .row_layout import BUSY_HEIGHT, HEIGHT, RowLayout, retry_text
 from .thumbs import picture
+from .words import t
 
 _CENTER = Qt.AlignmentFlag.AlignCenter
 _LEFT = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
@@ -25,6 +26,12 @@ class RowDelegate(QStyledItemDelegate):
         item = index.data(ITEM)
         return QSize(200, BUSY_HEIGHT if item and item.busy else HEIGHT)
 
+    def helpEvent(self, event, view, _option, index) -> bool:
+        item, action = view.hit(event.pos())
+        names = {"stop": t("row.stop"), "more": t("row.more"), "retry": retry_text(item) if item else ""}
+        QToolTip.showText(event.globalPos(), names.get(action) or (item.title if item else ""), view)
+        return True
+
     def paint(self, painter: QPainter, option, index) -> None:
         item = index.data(ITEM)
         if item is None:
@@ -33,22 +40,22 @@ class RowDelegate(QStyledItemDelegate):
         rect = QRect(option.rect)
         hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
         focused = view.keyboard and view.hasFocus() and index == view.currentIndex()
-        is_open = item is view.open_item
+        is_open = any(one is item for one in view.marked)
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         if is_open or hovered:
-            painter.fillPath(rounded(QRectF(rect), 8), QColor(c["soft"] if is_open else c["surface_hover"]))
+            draw_plate(painter, QRectF(rect), "soft" if is_open else "surface_hover")
         layout = RowLayout(item, rect)
         self._thumb(painter, item, layout, c["bg"] if is_open else c["soft"])
         self._text(painter, item, layout)
         if item.busy:
             self._progress(painter, item, layout)
         self._buttons(painter, item, layout, (hovered or focused or is_open, view.hot if hovered else ""))
+        if is_open and len(view.marked) > 1:  # Chosen for a group job, not only open: a bar marks it.
+            painter.fillRect(rect.x(), rect.y() + 8, 4, rect.height() - 16, QColor(c["accent"]))
         if focused:
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QPen(QColor(c["accent"]), 2))
-            painter.drawRoundedRect(QRectF(rect).adjusted(1, 1, -1, -1), 8, 8)
+            draw_ring(painter, QRectF(rect), c["accent"])
         painter.restore()
 
     def _thumb(self, painter: QPainter, item: FileItem, layout: RowLayout, ground: str) -> None:
@@ -89,7 +96,7 @@ class RowDelegate(QStyledItemDelegate):
         c, (active, hot) = colors(), state
         for name, box in layout.buttons.items():
             if name == hot:
-                painter.fillPath(rounded(QRectF(box), 8), QColor(c["border"]))
+                draw_plate(painter, QRectF(box), "border")
             if name == "retry":
                 painter.setFont(font(15, True))
                 painter.setPen(QColor(c["accent"]))

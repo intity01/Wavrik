@@ -6,25 +6,13 @@ from PyQt6.QtCore import QObject
 
 from src.services import history_edits
 
-from . import formats
+from . import formats, voice
+from .choosing import Choosing
 from .items import FileItem, from_history
 from .pictures import Pictures
 from .words import t
 
 _LIMIT = 1000
-
-
-class Runner:
-    """Starts and stops a row, whether it is a download or the result of a sound tool."""
-
-    def __init__(self, downloads, tools):
-        self._downloads, self._tools = downloads, tools
-
-    def start(self, item: FileItem) -> None:
-        (self._tools if item.recipe else self._downloads).start(item)
-
-    def stop(self, item: FileItem) -> None:
-        (self._tools if item.recipe else self._downloads).stop(item)
 
 
 class ListControl(QObject):
@@ -55,7 +43,9 @@ class ListControl(QObject):
         w.actions.opened.connect(w.control.open_file)
         w.actions.released.connect(w.control.release)
         w.control.changed.connect(self._mark_open)
-        w.control.tool_started.connect(self._start_tool)
+        w.panel.closed.connect(self._leave_panel)
+        w.control.told.connect(self._told)
+        self.choosing = Choosing(w, self._model, self._add)
         w.thumbs.ready.connect(self._picture)
         w.reader.done.connect(lambda item, _found: self._model.changed(item))
         for source in (w.downloads, w.tools):
@@ -69,8 +59,17 @@ class ListControl(QObject):
         w.pages.setCurrentWidget(w.empty if empty else w.files)
 
     def _mark_open(self) -> None:
-        control = self._window.control
-        self._files.set_open(control.item if control.view in {"file", "tool"} else None)
+        self._files.set_marked(self._window.control.marked())
+        self._model.set_marked(self._files.marked)
+
+    def _leave_panel(self) -> None:
+        """The button that closed the panel is gone, so the focus needs a new place."""
+        if self._model.shown:
+            by_key = self._files.keyboard
+            self._files.focus_item()
+            self._files.keyboard = by_key
+        else:
+            self._window.bar.gear.setFocus()
 
     def _start(self, link) -> None:
         w = self._window
@@ -116,6 +115,8 @@ class ListControl(QObject):
             self._pictures.after_download(item)
             self._window.reader.read(item)
             self._window.toast.say(t("toast.done", title=item.title), t("open"), lambda: self._go_to(item), done=True)
+        elif item.state == "fail":
+            voice.say(self._files, f"{item.title}, {item.detail()}")
 
     def _go_to(self, item: FileItem) -> None:
         self._window.flow.clear()
@@ -123,11 +124,10 @@ class ListControl(QObject):
         self._files.scrollTo(self._model.index_of(item))
         self._window.control.open_file(item)
 
-    def _start_tool(self, source: FileItem, tool: str, choice: str) -> None:
-        row = self._window.tools.create(source, tool, choice)
-        self._add([row])
-        self._window.tools.start(row)
-        self._window.toast.say(t("tool.started"))
+    def _told(self, words: str, item: FileItem) -> None:
+        """A file's name or picture changed in the panel."""
+        self._model.changed(item)
+        self._window.toast.say(words)
 
     def _picture(self, url: str) -> None:
         path = self._window.thumbs.path(url)

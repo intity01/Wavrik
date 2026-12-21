@@ -5,7 +5,6 @@ from __future__ import annotations
 from array import array
 import math
 from pathlib import Path
-from unittest.mock import MagicMock
 import wave
 
 import numpy as np
@@ -21,13 +20,6 @@ from src.services.audio_stems_4stem import (
     synthesize_instrumental,
 )
 from src.ui.components.audio_transport import AudioTransportController
-from src.ui.pages.audio_tools_stems import (
-    STEM_ALL_MODES,
-    _stem_dict,
-    _update_stem_buttons,
-    handle_4stems_ready,
-    reset_stem_controls,
-)
 from src.ui.workers.stem_worker import Stem4SeparationWorker, Stem4Signals
 
 
@@ -214,71 +206,3 @@ def test_audio_transport_stem_audition(tmp_path: Path):
     assert transport.auditionLabel() == ""
 
 
-def test_audio_tools_stems_rack_helpers(tmp_path: Path):
-    # Check mode tuple
-    assert any(m[1] == "htdemucs" for m in STEM_ALL_MODES)
-    assert any(m[1] == "dsp_4stem" for m in STEM_ALL_MODES)
-
-    # Test dummy page for UI state updates
-    class DummyBtn:
-        def __init__(self):
-            self.enabled = False
-
-        def setEnabled(self, val: bool):
-            self.enabled = val
-
-    class DummyPage:
-        def __init__(self):
-            self.loadVocalsBtn = DummyBtn()
-            self.loadInstBtn = DummyBtn()
-            self.previewVocalsBtn = DummyBtn()
-            self.previewInstBtn = DummyBtn()
-            self.loadDrumsBtn = DummyBtn()
-            self.loadBassBtn = DummyBtn()
-            self.loadOtherBtn = DummyBtn()
-            self.previewDrumsBtn = DummyBtn()
-            self.previewBassBtn = DummyBtn()
-            self.previewOtherBtn = DummyBtn()
-            self.separateStemsBtn = DummyBtn()
-            self.openFolderBtn = MagicMock()
-            self.statusLabel = MagicMock()
-            self.fileExported = MagicMock()
-            self._hist = MagicMock()
-            self._source = tmp_path / "song.wav"
-            self._busy = True
-
-    page = DummyPage()
-    _update_stem_buttons(page, has_voc_inst=True, has_all_4=False)
-    assert page.loadVocalsBtn.enabled is True
-    assert page.loadDrumsBtn.enabled is False
-
-    _update_stem_buttons(page, has_voc_inst=True, has_all_4=True)
-    assert page.loadDrumsBtn.enabled is True
-    assert page.loadBassBtn.enabled is True
-
-    reset_stem_controls(page)
-    assert page.loadVocalsBtn.enabled is False
-    assert page.loadDrumsBtn.enabled is False
-
-    # Test handle_4stems_ready
-    _make_test_wav(page._source, seconds=0.1, sr=8000)
-    v_wav = _make_test_wav(tmp_path / "song_[Vocals].wav", seconds=0.1, sr=8000)
-    d_wav = _make_test_wav(tmp_path / "song_[Drums].wav", seconds=0.1, sr=8000)
-    b_wav = _make_test_wav(tmp_path / "song_[Bass].wav", seconds=0.1, sr=8000)
-    o_wav = _make_test_wav(tmp_path / "song_[Other].wav", seconds=0.1, sr=8000)
-
-    handle_4stems_ready(page, str(v_wav), str(d_wav), str(b_wav), str(o_wav), "dsp_4stem")
-    assert page._busy is False
-    assert page.separateStemsBtn.enabled is True
-    assert page._vocalsStem == v_wav
-    assert page._drumsStem == d_wav
-    assert page._bassStem == b_wav
-    assert page._otherStem == o_wav
-    assert page.openFolderBtn.show.called
-    assert page.statusLabel.setText.called
-
-    stems = _stem_dict(page)
-    assert stems["vocals"][0] == v_wav
-    assert stems["drums"][0] == d_wav
-    assert stems["bass"][0] == b_wav
-    assert stems["other"][0] == o_wav

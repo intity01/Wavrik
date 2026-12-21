@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src.core.runtime import find_ffmpeg
-from src.services.audio_acoustid import parse_filename_heuristic
+from src.services.audio_names import name_parts
 from src.services.audio_tag_probe import probe_tags
 
 COVER_EXTS = {".mp3", ".flac", ".m4a", ".mp4"}
@@ -96,7 +96,7 @@ def read_audio_metadata(file_path: str | Path) -> AudioMetadata:
     genre = tags.get("genre", "")
     comment = tags.get("comment", "") or tags.get("description", "")
     if not (title or artist):
-        heur = parse_filename_heuristic(path.name)
+        heur = name_parts(path.name)
         title, artist = heur.get("title", ""), heur.get("artist", "")
         album = album or heur.get("album", "")
         track = track or heur.get("track", "")

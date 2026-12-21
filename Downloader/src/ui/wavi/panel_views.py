@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QObject
 
-from src.ui.components.audio_tag_dialog import AudioTagDialog
-
 from .file_view import FileView
+from .many_view import ManyView
+from .pitch_view import PitchView
 from .settings_view import SettingsView
 from .sites_view import SitesView
+from .tags_view import TagsView
 from .tool_view import ToolView
-from .tools_window import ToolsWindow
 from .words import t
 
 
@@ -20,10 +20,10 @@ class PanelViews(QObject):
         self._control = control
         self._config, self._history, self._versions, self._sign = services
         self._open = {"tools": False, "sign_in": False, "advanced": False, "versions": False}
-        self._tools_window: ToolsWindow | None = None
 
     def build(self, view: str) -> None:
-        {"file": self._file, "tool": self._tool, "settings": self._settings, "sites": self._sites}[view]()
+        views = {"file": self._file, "tool": self._tool, "tags": self._tags, "many": self._many}
+        {**views, "settings": self._settings, "sites": self._sites}[view]()
 
     def open_section(self, name: str) -> None:
         self._open[name] = True
@@ -40,15 +40,37 @@ class PanelViews(QObject):
         view.launch_asked.connect(lambda: control.actions.launch(item))
         view.folder_asked.connect(lambda: control.actions.folder(item))
         view.tool_asked.connect(control.open_tool)
-        view.tags_asked.connect(lambda: self._tags(item))
-        view.all_tools_asked.connect(self._all_tools)
+        view.tags_asked.connect(control.open_tags)
         view.tools_toggled.connect(lambda on: self._open.update(tools=on))
         self._place(view, item.title, " · ".join(p for p in (item.site or t("row.local"), item.file_type()) if p))
 
     def _tool(self) -> None:
-        view = ToolView(self._control.tool, self._control.item.path)
-        view.started.connect(self._control.start_tool)
-        self._place(view, t(f"tool.{self._control.tool}"), self._control.item.title, back=True)
+        control, items = self._control, [one for one in self._control.targets() if one.sound]
+        if control.tool == "pitch":
+            view = PitchView(items)
+            view.started.connect(lambda choice: control.start_tool("pitch", choice))
+            view.listen_asked.connect(lambda semis, speed: control.listen.start(items[0].path, semis, speed))
+            view.listen_stopped.connect(control.listen.leave)
+            control.listen.state.connect(view.show_listening)
+        else:
+            view = ToolView(control.tool, items)
+            view.started.connect(control.start_tool)
+        sub = items[0].title if len(items) == 1 else t("many.title", n=len(items))
+        self._place(view, t(f"tool.{control.tool}"), sub, back=True)
+
+    def _tags(self) -> None:
+        control, item = self._control, self._control.item
+        view = TagsView(item)
+        view.save_asked.connect(control.save_tags)
+        control.tag_file.loaded.connect(view.show_read)
+        control.tag_file.read(item.path)
+        self._place(view, t("tool.tags"), item.title, back=True)
+
+    def _many(self) -> None:
+        view = ManyView(self._control.items)
+        view.tool_asked.connect(self._control.open_tool)
+        view.cleared.connect(self._control.clear_many)
+        self._place(view, t("many.title", n=len(self._control.items)))
 
     def _settings(self) -> None:
         view = SettingsView(self._config, self._versions, self._sign, self._open)
@@ -57,22 +79,3 @@ class PanelViews(QObject):
 
     def _sites(self) -> None:
         self._place(SitesView(), t("sites"))
-
-    def _tags(self, item) -> None:
-        self._control.player.load(None)  # The file cannot be written while it is being played.
-        AudioTagDialog(item.path, self._control.panel.window()).exec()
-        self._control.player.load(item.path)
-
-    def _all_tools(self) -> None:
-        self._control.player.stop()
-        if self._tools_window is None:
-            self._tools_window = ToolsWindow(self._config, self._history, self._control.panel.window())
-        self._tools_window.open(self._control.item)
-
-    def refresh(self) -> None:
-        if self._tools_window:
-            self._tools_window.refresh()
-
-    def cleanup(self) -> None:
-        if self._tools_window:
-            self._tools_window.cleanup()

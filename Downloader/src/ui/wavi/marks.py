@@ -6,9 +6,10 @@ from PyQt6.QtCore import QPoint, QRectF
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QCheckBox, QRadioButton, QStyle, QStyleOptionButton
 
-from src.ui.theme.paint import centered, colors, draw_icon
+from src.ui.theme.paint import centered, colors, draw_icon, draw_ring
 
 _SIZE = 18
+_INSET = 8  # Room for the focus ring around a box with text.
 _TARGET = 38  # Easy to hit: the whole row answers, not only the small box.
 
 
@@ -17,15 +18,17 @@ def _paint(button, part: QStyle.SubElement, label: QStyle.ControlElement, radius
     button.initStyleOption(option)
     c, on = colors(), button.isChecked()
     place = QRectF(button.style().subElementRect(part, option, button)) if button.text() else QRectF(button.rect())
+    place.translate(_INSET if button.text() else 0, 0)
     box = centered(place, _SIZE).adjusted(1, 1, -1, -1)
     painter = QPainter(button)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    border = c["text"] if button.hasFocus() else c["accent"] if on else c["border_strong"]
-    painter.setPen(QPen(QColor(border), 2 if button.hasFocus() else 1.5))
+    painter.setPen(QPen(QColor(c["accent"] if on else c["border_strong"]), 1.5))
     painter.setBrush(QColor(c["accent"] if on else c["surface"]))
     painter.drawRoundedRect(box, radius, radius)
     if on:
         _mark(painter, box, c["accent_text"], radius)
+    if button.hasFocus():
+        draw_ring(painter, QRectF(button.rect()), c["accent"])
     if button.text():
         option.rect = button.rect().adjusted(int(box.right()) + 8, 0, 0, 0)
         button.style().drawControl(label, option, painter, button)

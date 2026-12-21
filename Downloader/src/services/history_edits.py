@@ -48,3 +48,12 @@ def forget_unfinished(history, url: str) -> None:
         if len(kept) != len(history.history):
             history.history = kept
             history._save()
+
+
+def update(history, entry: dict[str, Any] | None, values: dict[str, Any]) -> None:
+    """Change facts of one record, such as its title after the name inside the file was edited."""
+    if entry is None or not values:
+        return
+    with history._lock:
+        entry.update(values)
+        history._save()

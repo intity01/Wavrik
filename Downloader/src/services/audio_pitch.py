@@ -20,17 +20,14 @@ _FORMATS = {
 }
 
 
-def build_export_filename(
-    source: str | Path, semitones: int, target_key: str = "", fmt: str = "wav", target_bpm: float = 0.0,
-) -> str:
+def build_export_filename(source: str | Path, semitones: int, fmt: str = "wav", tempo_ratio: float = 1.0) -> str:
+    """"Song_[+2st_105pct].mp3": what changed, in the name. Only the source's own name is kept, never its folders."""
     clean_src = Path(source).name.strip(". ")
     stem = Path(clean_src).stem.strip(". ") if clean_src else "track"
     ext = _FORMATS.get(fmt, _FORMATS["wav"])[0]
-    sign = f"+{semitones}" if semitones > 0 else str(semitones)
-    key_tag = _compact_key(target_key)
-    bpm_tag = f"_{int(round(target_bpm))}BPM" if target_bpm > 0.0 else ""
-    suffix = f"_[Key_{key_tag}{bpm_tag}_{sign}st]" if key_tag else f"_[{sign}st]"
-    return Path(f"{stem or 'track'}{suffix}{ext}").name
+    speed = round(tempo_ratio * 100)
+    marks = [f"{semitones:+d}st" if semitones else ""] + [f"{speed}pct" if speed != 100 else ""]
+    return Path(f"{stem or 'track'}_[{'_'.join(m for m in marks if m) or '0st'}]{ext}").name
 
 
 def unique_export_path(directory: Path, filename: str) -> Path:
@@ -141,7 +138,3 @@ def _run_cmd(cmd: list[str], cancel_check: Any = None) -> None:
         lines = ((proc.stderr or "").strip() or (proc.stdout or "").strip() or "Audio processing failed").splitlines()
         raise RuntimeError(lines[-1] if lines else "Audio processing failed")
 
-
-def _compact_key(key_name: str) -> str:
-    parts = key_name.strip().replace("/", "_").replace("\\", "_").split()
-    return (f"{parts[0]}m" if parts[1].lower() == "minor" else parts[0]) if len(parts) == 2 else ""

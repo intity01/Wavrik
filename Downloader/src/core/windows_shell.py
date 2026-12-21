@@ -6,6 +6,8 @@ import sys
 
 APP_ID = "Wavrik.Wavi"
 _GET_CLIENT_AREA_ANIMATION = 0x1042
+_GET_HIGH_CONTRAST, _HIGH_CONTRAST_ON = 0x42, 1
+_SYSTEM_COLORS = {"window": 5, "text": 8, "highlight": 13, "highlight_text": 14, "gray": 17}
 
 
 def name_process() -> None:
@@ -36,3 +38,28 @@ def motion_allowed() -> bool:
         return bool(on.value) if known else True
     except (AttributeError, OSError):
         return True
+
+
+def contrast_colors() -> dict[str, str]:
+    """The colours of the Windows contrast theme as #RRGGBB, or nothing when no such theme is on."""
+    if sys.platform != "win32":
+        return {}
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class HighContrast(ctypes.Structure):
+            _fields_ = [("size", wintypes.UINT), ("flags", wintypes.DWORD), ("scheme", wintypes.LPWSTR)]
+
+        user, state = ctypes.windll.user32, HighContrast(size=ctypes.sizeof(HighContrast))
+        known = user.SystemParametersInfoW(_GET_HIGH_CONTRAST, state.size, ctypes.byref(state), 0)
+        if not known or not state.flags & _HIGH_CONTRAST_ON:
+            return {}
+        return {name: _rgb(user.GetSysColor(number)) for name, number in _SYSTEM_COLORS.items()}
+    except (AttributeError, OSError):
+        return {}
+
+
+def _rgb(color: int) -> str:
+    """Windows keeps red in the lowest byte."""
+    return f"#{color & 255:02X}{color >> 8 & 255:02X}{color >> 16 & 255:02X}"

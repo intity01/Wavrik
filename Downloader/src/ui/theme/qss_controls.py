@@ -15,22 +15,28 @@ def build(tokens: dict[str, str], accent: str) -> str:
     QPushButton#SecondaryButton:hover {{ background: {tokens['surface_hover']}; border-color: {tokens['text_muted']}; }}
     QPushButton#SecondaryButton:pressed {{ background: {tokens['panel']}; }}
     QPushButton#SecondaryButton:disabled {{ background: {tokens['panel']}; color: {tokens['text_subtle']}; border-color: {tokens['border']}; }}
-    QPushButton#ToolButton {{ min-height: 32px; padding: 0 9px; background: {tokens['panel']}; color: {tokens['text_muted']}; border: 1px solid {tokens['border']}; border-radius: 5px; font-weight: 600; font-size: 9pt; }}
+    QPushButton#ToolButton {{ min-height: 36px; padding: 0 9px; background: {tokens['panel']}; color: {tokens['text_muted']}; border: 1px solid {tokens['border']}; border-radius: 5px; font-weight: 600; font-size: 9pt; }}
     QPushButton#ToolButton:hover {{ background: {tokens['surface_hover']}; color: {tokens['text']}; border-color: {tokens['border_strong']}; }}
     QPushButton#ToolButton:pressed {{ background: {tokens['surface']}; }}
     QPushButton#ToolButton:checked {{ background: {tokens.get('accent_surface', '#112926')}; color: {accent}; border-color: {accent}; }}
     QPushButton#ToolButton:disabled {{ background: transparent; color: {tokens['text_subtle']}; border-color: {tokens['border']}; }}
-    QPushButton#DangerButton {{ background: transparent; color: {tokens['danger']}; border: 1px solid {tokens['danger']}; }}
-    QPushButton#DangerButton:hover {{ background: {tokens['surface_hover']}; border-color: {tokens['danger']}; }}
-    QPushButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ border: 1px solid {accent}; outline: none; }}
     QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{ min-height: 38px; padding: 0 10px; background: {tokens['bg']}; color: {tokens['text']}; border: 1px solid {tokens['border']}; border-radius: 6px; }}
+    QLineEdit {{ placeholder-text-color: {tokens['text_muted']}; }}
     QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color: {tokens['border_strong']}; }}
     QComboBox::drop-down {{ border: none; width: 22px; }}
     QComboBox QAbstractItemView {{ background: {tokens['panel']}; color: {tokens['text']}; border: 1px solid {tokens['border_strong']}; selection-background-color: {accent}; selection-color: {fg}; border-radius: 6px; }}
     QCheckBox {{ spacing: 8px; color: {tokens['text']}; min-height: 38px; }}
-    QPushButton#StateToggle {{ min-height: 32px; padding: 0 10px; background: {tokens['bg']}; color: {tokens['text_subtle']}; border: 1px solid {tokens['border']}; border-radius: 5px; font-weight: 700; font-size: 9pt; }}
-    QPushButton#StateToggle:hover {{ background: {tokens['surface_hover']}; border-color: {tokens['border_strong']}; }}
-    QPushButton#StateToggle:checked {{ background: {accent}; color: {fg}; border-color: {accent}; }}
     QProgressBar {{ min-height: 5px; max-height: 5px; border: none; border-radius: 2px; background: {tokens['border']}; color: transparent; }}
     QProgressBar::chunk {{ background: {accent}; border-radius: 2px; }}
+    """ + _focus(tokens, accent)
+
+
+def _focus(tokens: dict[str, str], accent: str) -> str:
+    """Each name is spelled out: a rule for a name wins over a rule for every button. One padding pixel goes to the line."""
+    ring = f"border: 2px solid {accent}; outline: none;"
+    return f"""
+    QPushButton#SecondaryButton:focus {{ {ring} padding: 0 11px; }}
+    QPushButton#ToolButton:focus {{ {ring} min-height: 34px; padding: 0 8px; }}
+    QPushButton#ToolButton:checked:focus {{ border-color: {tokens['text']}; }}
+    QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ {ring} min-height: 36px; padding: 0 9px; }}
     """

@@ -34,17 +34,16 @@ def _buttons(t: dict[str, str]) -> str:
     {plain} {{ min-height: 36px; padding: 0 14px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: {t['text']}; font-size: 15px; font-weight: 400; }}
     {b.format('primary')} {{ background: {t['accent']}; color: {t['accent_text']}; font-weight: 600; }}
     {b.format('primary')}:hover, {b.format('primary')}:pressed {{ background: {t['accent_hover']}; }}
-    {b.format('primary')}:focus {{ border-color: {t['text']}; }}
     {b.format('primary')}:disabled {{ background: {t['border']}; color: {t['text_muted']}; }}
     {b.format('secondary')} {{ background: {t['bg']}; border: 1px solid {t['border_strong']}; padding: 1px 15px; }}
     {b.format('secondary')}:hover, {b.format('flat')}:hover, {b.format('icon')}:hover, {b.format('link')}:hover {{ background: {t['surface_hover']}; }}
     {b.format('secondary')}:pressed, {b.format('flat')}:pressed, {b.format('icon')}:pressed, {b.format('link')}:pressed {{ background: {t['border']}; }}
     {b.format('danger')} {{ background: {t['danger']}; color: {t['bg']}; font-weight: 600; }}
     {b.format('link')} {{ color: {t['accent']}; font-weight: 600; padding: 0 6px; }}
+    {b.format('link')}:disabled {{ color: {t['text_muted']}; font-weight: 400; }}
     {b.format('icon')} {{ min-width: 36px; max-width: 36px; padding: 0; }}
     {b.format('flat')} {{ text-align: left; }}
     {b.format('secondary')}:focus {{ border: 2px solid {t['accent']}; padding: 0 14px; }}
-    {b.format('danger')}:focus {{ border-color: {t['text']}; }}
     {b.format('link')}:focus, {b.format('icon')}:focus, {b.format('flat')}:focus {{ border-color: {t['accent']}; }}
     """
 
@@ -68,8 +67,8 @@ def _link(t: dict[str, str]) -> str:
 def _layers(t: dict[str, str]) -> str:
     return f"""
     QMenu {{ background: {t['bg']}; color: {t['text']}; border: 1px solid {t['border_strong']}; border-radius: 8px; padding: 4px; font-size: 15px; }}
-    QMenu::item {{ padding: 8px 24px 8px 12px; min-height: 24px; border-radius: 4px; }}
-    QMenu::item:selected {{ background: {t['soft']}; }}
+    QMenu::item {{ padding: 6px 22px 6px 10px; min-height: 24px; border: 2px solid transparent; border-radius: 4px; }}
+    QMenu::item:selected {{ background: {t['soft']}; border-color: {t['accent']}; }}
     QMenu::item:disabled {{ color: {t['text_muted']}; font-size: 13px; }}
     QMenu::separator {{ height: 1px; background: {t['border']}; margin: 4px 0; }}
     QFrame#Toast {{ background: {t['text']}; border-radius: 8px; }}
