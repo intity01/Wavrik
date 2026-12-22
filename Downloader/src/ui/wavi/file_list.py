@@ -49,6 +49,11 @@ class FileList(KeyList):
         super().scrollContentsBy(dx, dy)
         self.motion.scrolled(dx, dy)
 
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self.keyboard and self.hasFocus():
+            self.scrollTo(self.currentIndex())  # A notice below makes the list shorter: keep the row in view.
+
     def hit(self, point: QPoint) -> tuple[FileItem | None, str]:
         index = self.indexAt(point)
         item = index.data(ITEM) if index.isValid() else None
