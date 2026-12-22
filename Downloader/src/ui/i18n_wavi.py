@@ -21,7 +21,7 @@ WORDS: dict[str, tuple[str, str]] = {
     "link.empty": ("There is no link to paste. Copy one first", "ยังไม่มีลิงก์ให้วาง คัดลอกลิงก์ก่อน"),
     "link.duplicate": ("You already have this link", "มีลิงก์นี้แล้ว"), "link.show": ("Go to file", "ไปที่ไฟล์"),
     "link.locked": ("{site} locks its files (DRM), so they cannot be downloaded", "{site} ล็อกไฟล์ไว้ (DRM) จึงโหลดไม่ได้"),
-    "link.recheck": ("Check again", "เช็กอีกครั้ง"), "link.direct": ("Direct file", "ลิงก์ไฟล์ตรง"),
+    "link.recheck": ("Check again", "เช็กอีกครั้ง"),
     "link.copied": ("Found a link in the clipboard", "เจอลิงก์ที่เพิ่งคัดลอก"), "link.use": ("Use it", "ใช้ลิงก์นี้"),
     "chip.chk": ("Checking", "กำลังเช็ก"), "chip.ok": ("Works", "ใช้ได้"), "chip.no": ("Cannot download", "โหลดไม่ได้"),
     "chip.clear": ("Clear link (Esc)", "ล้างลิงก์ (Esc)"),

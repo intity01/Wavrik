@@ -21,7 +21,7 @@ def fit_preset(result: DownloadResult, preset: DownloadPreset, ffmpeg: str | Non
     if not plan or not ffmpeg:
         return result
     extension, codec = plan
-    target = _reserve_name(source.with_suffix(f".{extension}"))
+    target = _reserve_name(source.with_name(f"{result.wanted_stem or source.stem}.{extension}"))
     command = [ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(source), "-vn", *codec, str(target)]
     done = _run(command, cancel)
     if cancel.is_set():

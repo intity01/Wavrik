@@ -74,14 +74,7 @@ def claim(target: Path, *, final: bool) -> bool:
 
 
 def target_path(folder: Path, url: str, content_disposition: str, fallback_extension: str) -> Path:
-    raw = filename_from_header(content_disposition) or Path(unquote(urlsplit(url).path)).name
-    clean = _UNSAFE_CHARS.sub("_", Path(raw).name).strip(". ")
-    stem = Path(clean).stem.strip(". ") if clean else ""
-    stem = stem[:MAX_STEM_LENGTH].rstrip(". ")
-    if not stem:
-        stem = "download"
-    if _is_dos_device(stem):
-        stem = f"_{stem}"
+    stem = safe_stem(url, content_disposition)
     clean_ext = _UNSAFE_CHARS.sub("_", fallback_extension).strip(". ")
     ext = clean_ext or "download"
     filename = f"{stem}.{ext}"
@@ -93,6 +86,15 @@ def target_path(folder: Path, url: str, content_disposition: str, fallback_exten
     if not candidate.resolve().is_relative_to(folder.resolve()):
         raise ValueError(f"Path traversal detected in destination: {filename}")
     return candidate
+
+
+def safe_stem(url: str, content_disposition: str) -> str:
+    """The file's own name without its extension, made safe for Windows."""
+    raw = filename_from_header(content_disposition) or Path(unquote(urlsplit(url).path)).name
+    clean = _UNSAFE_CHARS.sub("_", Path(raw).name).strip(". ")
+    stem = Path(clean).stem.strip(". ") if clean else ""
+    stem = stem[:MAX_STEM_LENGTH].rstrip(". ") or "download"
+    return f"_{stem}" if _is_dos_device(stem) else stem
 
 
 def _is_dos_device(stem: str) -> bool:
