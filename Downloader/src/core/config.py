@@ -60,7 +60,7 @@ _ENGINES = {"auto", "cobalt", "native", "yt-dlp"}
 class Config:
     """Load, validate, and save user settings."""
 
-    VERSION = "2.6.1"
+    VERSION = "2.6.2"
     APP_NAME = "Wavi"
     DATA_FOLDER = "Wavrik"  # Holds everyone's settings and history, so it keeps the older name.
     # Set to the public owner/repository slug as part of the release process.
