@@ -2,12 +2,14 @@
 
 import threading
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
 from src.domain import native_convert
 from src.domain.models import DownloadResult, JobState
 from src.domain.native_convert import fit_preset
+from src.domain.native_file import download_file
 from src.domain.native_paths import reserve_target, target_path
 from src.domain.presets import getPreset
 
@@ -63,3 +65,21 @@ def test_a_failed_conversion_leaves_no_empty_file(tmp_path, monkeypatch):
 def test_a_quote_in_the_name_is_replaced(tmp_path, url, header):
     assert target_path(tmp_path, url, header, "mp4").name == "live_set.mp4"
     assert reserve_target(tmp_path, url, header, "mp4").name == "live_set.mp4"
+
+
+def _serve(url, **_kwargs):
+    response = MagicMock(status_code=200, headers={"content-type": "video/mp4", "content-length": "4"})
+    response.iter_content.return_value = [b"clip"]
+    response.__enter__.return_value = response
+    return response
+
+
+def test_a_song_is_not_numbered_because_of_an_older_clip(tmp_path, monkeypatch):
+    (tmp_path / "clip.mp4").write_bytes(b"old")
+    monkeypatch.setattr(native_convert, "_run", lambda command, _cancel: bool(Path(command[-1]).write_bytes(b"song")))
+    names = []
+    for _ in range(2):
+        result = download_file(threading.Event(), _serve, "https://example.com/clip.mp4", tmp_path, MP3, None)
+        names.append(fit_preset(result, MP3, "ffmpeg", threading.Event()).file_path.name)
+    assert names == ["clip.mp3", "clip (2).mp3"]
+    assert (tmp_path / "clip.mp4").read_bytes() == b"old" and len(list(tmp_path.iterdir())) == 3

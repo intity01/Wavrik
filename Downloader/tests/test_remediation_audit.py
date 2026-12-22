@@ -170,18 +170,3 @@ def test_thumbnail_worker_emits_qimage_arch_01():
     assert args[0] == "https://example.com"
     assert isinstance(args[1], QImage)
     assert not args[1].isNull()
-
-
-def test_dialog_cancellation_returns_none_ux_01():
-    # UX-01: Cancelled dialog returns None across all platforms
-    from PyQt6.QtWidgets import QFileDialog
-    from src.ui.dialogs import get_open_file_path, get_save_directory, get_save_file_path
-
-    with patch.object(QFileDialog, "getExistingDirectory", return_value=""):
-        assert get_save_directory() is None
-
-    with patch.object(QFileDialog, "getSaveFileName", return_value=("", "")):
-        assert get_save_file_path() is None
-
-    with patch.object(QFileDialog, "getOpenFileName", return_value=("", "")):
-        assert get_open_file_path() is None

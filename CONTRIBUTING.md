@@ -50,7 +50,7 @@ pytest -q
 ## Pull requests
 
 - Keep a PR focused on one change; add or update tests for behaviour changes.
-- UI text goes through `src/ui/i18n_en.py` **and** `src/ui/i18n_th.py` — no mixed-language strings.
+- UI text goes through `src/ui/i18n_wavi*.py`, with English **and** Thai words — no mixed-language strings.
 - `src/domain` and `src/services` must not import from `src/ui`.
 - Keep `README.md` (English) and `README.th.md` (Thai) saying the same things.
 - Add a line under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) for user-visible changes.

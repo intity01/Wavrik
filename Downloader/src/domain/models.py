@@ -42,6 +42,7 @@ class DownloadResult:
     error: str = ""
     engine: str = "yt-dlp"
     additional_files: list[Path] | None = None  # For batch downloads
+    wanted_stem: str = ""  # The name before a number was added to keep it unique
 
 
 @dataclass(frozen=True)

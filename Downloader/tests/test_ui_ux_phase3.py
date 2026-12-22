@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-from src.ui.i18n import STRINGS_EN, STRINGS_TH
+from src.ui.i18n import _WAVI
 from src.ui.theme import qss_base, qss_controls
 from src.ui.theme.tokens import ACCENT, DARK, LIGHT, palette
 
@@ -29,9 +29,7 @@ def test_light_is_the_default_palette(config):
 
 
 def test_thai_translation_catalog_completeness():
-    missing = set(STRINGS_EN.keys()) - set(STRINGS_TH.keys())
-    assert not missing, f"Missing Thai translation keys: {missing}"
-    for k, v in STRINGS_TH.items():
-        assert v.strip(), f"Empty Thai translation for key {k}"
+    for key, words in _WAVI.items():
+        assert len(words) == 2 and all(word.strip() for word in words), f"{key} needs English and Thai words"
 
 

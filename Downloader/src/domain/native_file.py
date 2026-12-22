@@ -8,7 +8,7 @@ from pathlib import Path
 
 from src.core.config import Config
 from .models import DownloadPreset, DownloadResult, JobState
-from .native_paths import native_extension, reserve_target
+from .native_paths import native_extension, reserve_target, safe_stem
 from .turbo_settings import settings_of
 from .turbo_stream import download_turbo_stream, probe_range_support
 from .utils import friendly_error
@@ -39,7 +39,8 @@ def download_file(cancel, request_get, url: str, output_dir: Path, preset: Downl
                 _stream(cancel, response, temporary, total, progress)
             temporary.replace(target)
             _report(progress, "processing", 100.0, "", "")
-            return DownloadResult(True, JobState.COMPLETED, file_path=target, engine="native")
+            stem = safe_stem(url, disposition)
+            return DownloadResult(True, JobState.COMPLETED, file_path=target, engine="native", wanted_stem=stem)
     except (OSError, NativeDownloadError) as exc:
         return DownloadResult(False, JobState.FAILED, error=_safe_error(exc), engine="native")
     except _CancelledDownload:
