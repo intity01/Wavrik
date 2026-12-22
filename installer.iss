@@ -1,8 +1,8 @@
 ; Inno Setup script for Wavi.
-; Build with: iscc /DMyAppVersion=2.6.0 installer.iss  (the release workflow passes the tag version)
+; Build with: iscc /DMyAppVersion=2.6.1 installer.iss  (the release workflow passes the tag version)
 #define MyAppName "Wavi"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.6.0"
+  #define MyAppVersion "2.6.1"
 #endif
 #define MyAppPublisher "Wavrik contributors"
 #define MyAppURL "https://github.com/intity01/Wavrik"
