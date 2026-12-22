@@ -8,6 +8,7 @@ from urllib.parse import unquote, urlsplit
 
 
 MAX_STEM_LENGTH = 150
+_UNSAFE_CHARS = re.compile(r"[<>:\"\\/*?|\x00-\x1f]")
 
 _DOS_NAMES = frozenset(
     {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
@@ -53,25 +54,35 @@ def reserve_target(
     """Pick a free target and claim it atomically so concurrent jobs never share a file name."""
     for _ in range(10_000):
         candidate = target_path(folder, url, content_disposition, extension)
-        marker = candidate if reserve_final else candidate.with_suffix(candidate.suffix + ".part")
-        try:
-            with marker.open("xb"):
-                return candidate
-        except FileExistsError:
-            continue
+        if claim(candidate, final=reserve_final):
+            return candidate
     raise OSError("Could not reserve a unique file name.")
+
+
+def claim(target: Path, *, final: bool) -> bool:
+    """Take `target` (or its .part file) atomically; False when another job already holds either one."""
+    part = target.with_suffix(target.suffix + ".part")
+    mine, other = (target, part) if final else (part, target)
+    try:
+        mine.open("xb").close()
+    except FileExistsError:
+        return False
+    if other.exists():
+        mine.unlink(missing_ok=True)
+        return False
+    return True
 
 
 def target_path(folder: Path, url: str, content_disposition: str, fallback_extension: str) -> Path:
     raw = filename_from_header(content_disposition) or Path(unquote(urlsplit(url).path)).name
-    clean = re.sub(r"[<>:\\/*?|\x00-\x1f]", "_", Path(raw).name).strip(". ")
+    clean = _UNSAFE_CHARS.sub("_", Path(raw).name).strip(". ")
     stem = Path(clean).stem.strip(". ") if clean else ""
     stem = stem[:MAX_STEM_LENGTH].rstrip(". ")
     if not stem:
         stem = "download"
     if _is_dos_device(stem):
         stem = f"_{stem}"
-    clean_ext = re.sub(r"[<>:\\/*?|\x00-\x1f]", "_", fallback_extension).strip(". ")
+    clean_ext = _UNSAFE_CHARS.sub("_", fallback_extension).strip(". ")
     ext = clean_ext or "download"
     filename = f"{stem}.{ext}"
     candidate = folder / filename
