@@ -4,7 +4,7 @@ WORDS: dict[str, tuple[str, str]] = {
     "field.hint": ("Paste a link or search your files", "วางลิงก์ หรือค้นหาไฟล์"),
     "field.name": ("Link or search", "ลิงก์หรือคำค้นหา"),
     "go.paste": ("Paste link", "วางลิงก์"), "go.check": ("Check link", "เช็กลิงก์"), "go.clear": ("Clear", "ล้าง"),
-    "go.load": ("Download", "โหลด"), "go.all": ("Download all", "โหลดทั้งหมด"), "go.again": ("Again", "โหลดอีกครั้ง"),
+    "go.load": ("Download", "โหลด"), "go.all": ("Download all", "โหลดทั้งหมด"), "go.part": ("Download {n}", "โหลด {n}"), "go.again": ("Again", "โหลดอีกครั้ง"),
     "gear": ("Settings (Ctrl+,)", "ตั้งค่า (Ctrl+,)"),
     "format.name": ("File type", "ชนิดไฟล์"), "format.more": ("More file types", "ชนิดอื่น"),
     "format.audio": ("Sound {name}", "เสียง {name}"), "format.wav": ("Sound WAV, full quality", "เสียง WAV คุณภาพสูงสุด"),
@@ -62,6 +62,7 @@ WORDS: dict[str, tuple[str, str]] = {
     "trash.title": ("Move this file to the Recycle Bin?", "ย้ายไฟล์ลงถังขยะไหม"),
     "trash.text": ("{title} will leave its folder. You can restore it from the Windows Recycle Bin.", "{title} จะถูกลบจากโฟลเดอร์ กู้คืนได้จากถังขยะของ Windows"),
     "trash.ok": ("Move to Recycle Bin", "ย้ายลงถังขยะ"),
+    "tray.show": ("Show window", "เปิดหน้าต่าง"), "tray.quit": ("Quit", "ปิดโปรแกรม"),
     "tray.title": ("Still running", "ยังทำงานอยู่"),
     "tray.text": ("Downloads continue in the system tray.", "โหลดต่ออยู่เบื้องหลัง เปิดหน้าต่างได้จากไอคอนมุมจอ"),
 }

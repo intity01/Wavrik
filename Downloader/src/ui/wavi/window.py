@@ -87,7 +87,7 @@ class WaviWindow(QWidget):
         for widget in (self.news, self.bar, self.message, self.card):
             column.addWidget(widget)
         column.addWidget(self.area, 1)
-        self.toast, self.overlay = Toast(self), DropOverlay(self)
+        self.toast, self.overlay = Toast(left), DropOverlay(self)
 
     def _build_control(self, deps) -> None:
         parts = (self.model, Runner(self.downloads, self.tools), self.toast)
@@ -120,11 +120,6 @@ class WaviWindow(QWidget):
         self.list.show_page()
         self.control.refresh()
         self.flow.idle() if not (self.flow.text or self.flow.link) else self.links.redraw()
-
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)
-        if self.toast.isVisible():
-            self.toast.place()
 
     def closeEvent(self, event) -> None:
         memory.save(self)

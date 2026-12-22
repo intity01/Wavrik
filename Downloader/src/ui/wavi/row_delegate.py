@@ -85,9 +85,10 @@ class RowDelegate(QStyledItemDelegate):
     def _progress(self, painter: QPainter, item: FileItem, layout: RowLayout) -> None:
         c = colors()
         draw_ribbon(painter, QRectF(layout.ribbon), 1, c["border"])
-        part = 0.06 if item.state != "load" else max(0.02, item.percent / 100)
-        draw_ribbon(painter, QRectF(layout.ribbon), part, c["accent"])
-        if item.state == "load" and not item.tool:
+        if item.state != "load":
+            return
+        draw_ribbon(painter, QRectF(layout.ribbon), max(0.02, item.percent / 100), c["accent"])
+        if not item.tool:
             painter.setFont(font(15))
             painter.setPen(QColor(c["text"]))
             painter.drawText(layout.side, _RIGHT, f"{int(item.percent)}%")

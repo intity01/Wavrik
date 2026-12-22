@@ -53,8 +53,8 @@ def _link(t: dict[str, str]) -> str:
     QFrame#LinkField {{ background: {t['surface']}; border: 1px solid {t['border_strong']}; border-radius: 8px; }}
     QFrame#LinkField[focused="true"] {{ border: 2px solid {t['accent']}; }}
     QWidget#Wavi QFrame#LinkField QLineEdit {{ background: transparent; border: none; padding: 0; min-height: 40px; }}
-    QPushButton#GoButton {{ min-height: 44px; max-height: 44px; min-width: 108px; max-width: 108px; padding: 0; }}
-    QPushButton#GoButton[wavi="secondary"] {{ min-height: 46px; max-height: 46px; min-width: 110px; max-width: 110px; }}
+    QPushButton#GoButton {{ min-height: 44px; max-height: 44px; min-width: 126px; max-width: 126px; padding: 0; }}
+    QPushButton#GoButton[wavi="secondary"] {{ min-height: 46px; max-height: 46px; min-width: 128px; max-width: 128px; }}
     QPushButton#ChipUrl {{ background: {t['soft']}; font-weight: 600; padding: 0 12px; text-align: left; }}
     QPushButton#ChipUrl:hover {{ background: {t['border']}; }}
     QLabel#ChipState[state="ok"] {{ color: {t['success']}; }}

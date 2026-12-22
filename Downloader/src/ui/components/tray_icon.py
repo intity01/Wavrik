@@ -10,6 +10,8 @@ from pathlib import Path
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QMenu, QSystemTrayIcon
 
+from src.ui.wavi.words import t
+
 _ICON = Path(__file__).parents[2] / "core" / "app.ico"
 
 
@@ -50,10 +52,11 @@ class SystemTrayIcon:
         self._tray = QSystemTrayIcon(QIcon(str(_ICON)))
         self._tray.setToolTip(self.appName)
         menu = QMenu()
-        show_action = menu.addAction("Show window")
-        quit_action = menu.addAction("Quit")
-        show_action.triggered.connect(self._show)
-        quit_action.triggered.connect(self._quit)
+        actions = {"tray.show": menu.addAction(t("tray.show")), "tray.quit": menu.addAction(t("tray.quit"))}
+        actions["tray.show"].triggered.connect(self._show)
+        actions["tray.quit"].triggered.connect(self._quit)
+        # The tray starts before the window, and the language can change later.
+        menu.aboutToShow.connect(lambda: [action.setText(t(key)) for key, action in actions.items()])
         self._tray.setContextMenu(menu)
         self._tray.activated.connect(self._activated)
         self._tray.show()

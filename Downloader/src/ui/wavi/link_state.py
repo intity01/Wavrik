@@ -48,8 +48,16 @@ def go_words(link: Link | None, text: str) -> tuple[str, bool]:
     if link and link.state == "no":
         return t("go.clear"), False
     if link:
-        many = link.meta and link.meta.count
-        return t("go.again" if link.duplicate else "go.all" if many else "go.load"), True
+        return _load_words(link), True
     if not text.strip():
         return t("go.paste"), True
     return (t("go.check"), True) if is_linkish(text) else (t("go.clear"), False)
+
+
+def _load_words(link: Link) -> str:
+    if link.duplicate:
+        return t("go.again")
+    if not link.meta or not link.meta.count:
+        return t("go.load")
+    part = len(link.meta.entries)  # A long playlist is read, and loaded, only up to a limit.
+    return t("go.part", n=part) if 0 < part < link.meta.count else t("go.all")

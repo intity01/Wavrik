@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QEvent, QTimer
 from PyQt6.QtWidgets import (
     QDialog,
     QFrame,
@@ -19,10 +19,12 @@ from .widgets import button, label
 from .words import t
 
 _WITH_ACTION_MS, _PLAIN_MS = 8000, 4000
-_EDGE, _ART = 24, 40
+_EDGE, _GAP, _ART = 24, 8, 40
 
 
 class Toast(QFrame):
+    """Sits at the bottom of its parent, which gives up that space while the notice shows."""
+
     def __init__(self, parent: QWidget):
         super().__init__(parent)
         self.setObjectName("Toast")
@@ -39,6 +41,7 @@ class Toast(QFrame):
         row.addWidget(self.action)
         self._timer = QTimer(self, singleShot=True)
         self._timer.timeout.connect(self._expire)
+        parent.installEventFilter(self)
         self.hide()
 
     def say(self, text: str, action: str = "", callback=None, done: bool = False) -> None:
@@ -63,6 +66,26 @@ class Toast(QFrame):
         width = min(room, self.sizeHint().width())
         height = max(48, self.heightForWidth(width) if self.hasHeightForWidth() else self.sizeHint().height())
         self.setGeometry(_EDGE, self.parentWidget().height() - _EDGE - height, width, height)
+        if self.isVisible():
+            self._make_room(_GAP + height + _EDGE)
+
+    def _make_room(self, space: int) -> None:
+        margins = self.parentWidget().contentsMargins()
+        margins.setBottom(space)
+        self.parentWidget().setContentsMargins(margins)
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._make_room(_GAP + self.height() + _EDGE)
+
+    def hideEvent(self, event) -> None:
+        super().hideEvent(event)
+        self._make_room(0)
+
+    def eventFilter(self, watched, event) -> bool:
+        if event.type() == QEvent.Type.Resize and self.isVisible():
+            self.place()
+        return super().eventFilter(watched, event)
 
     def _expire(self) -> None:
         if self.underMouse() or self.action.hasFocus():
