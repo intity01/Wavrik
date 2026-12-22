@@ -7,16 +7,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 40
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -120,21 +122,41 @@ jobs:
           Write-Host "Updated from 2.5.0: one program, working shortcuts."
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Wavi-v${{ steps.meta.outputs.version }}
           path: |
             dist/*.exe
             dist/*.zip
             dist/*.sha256
+          if-no-files-found: error
+
+  # Only this job may write to the repository, and it runs no package from outside.
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: Wavi-v${{ needs.build.outputs.version }}
+          path: dist
 
       - name: Publish GitHub release
-        if: github.ref_type == 'tag'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $v = "${{ steps.meta.outputs.version }}"
+          $v = "${{ needs.build.outputs.version }}"
+          foreach ($f in "Setup.exe", "Windows-x64.zip") {
+            $a = "dist/Wavi-v$v-$f"
+            if ((Get-FileHash $a -Algorithm SHA256).Hash.ToLower() -ne (Get-Content "$a.sha256").Trim()) { throw "$a does not match its SHA-256." }
+          }
           $notes = "release-notes.md"
           $section = (Get-Content CHANGELOG.md -Raw) -split "(?m)^## " | Where-Object { $_.StartsWith("[$v]") } | Select-Object -First 1
           if ($section) { ($section -replace "^\[[^\n]*\n", "").Trim() | Out-File $notes -Encoding utf8 } else { "See CHANGELOG.md" | Out-File $notes -Encoding utf8 }

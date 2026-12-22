@@ -115,7 +115,7 @@ def test_requirements_security_versions():
     # DEP-01 & DEP-02
     req_path = Path(__file__).resolve().parents[2] / "requirements.txt"
     content = req_path.read_text(encoding="utf-8")
-    assert "requests>=2.32.4" in content
+    assert "requests>=2.34.2" in content
     assert "yt-dlp>=2026.12.12" in content
 
 
