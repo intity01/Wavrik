@@ -78,7 +78,7 @@ class RenderPitchWorker(QRunnable):
             opts = (self._job.engine, self._job.fmt, self._job.tempo_ratio, max_dur, start)
             out = render_audio_clip(
                 self._job.source, self._job.target, self._job.semitones, opts,
-                cancel_check=lambda: self._cancelled,
+                cancel_check=lambda: self._cancelled, keep_existing=not self._job.is_preview,
             )
             if self._cancelled:
                 return

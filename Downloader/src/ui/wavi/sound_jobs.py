@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import QObject
 
-from src.services.audio_pitch import build_export_filename, unique_export_path
+from src.services.audio_pitch import build_export_filename
 from src.services.audio_stems import is_separator_available
 from src.ui.workers.audio_worker import AudioToolSignals, PitchJob, RenderPitchWorker
 from src.ui.workers.stem_worker import Stem4SeparationWorker, Stem4Signals, StemSeparationWorker, StemSignals
@@ -68,8 +68,8 @@ class Job(QObject):
 
 def _render_job(path: Path, tool: str, choice: str) -> PitchJob:
     if tool == "convert":
-        return PitchJob(path, unique_export_path(path.parent, f"{path.stem}.{choice}"), 0, fmt=choice)
+        return PitchJob(path, path.with_name(f"{path.stem}.{choice}"), 0, fmt=choice)
     semitones, speed, kind = pitch_choice(choice)
     fmt = kind or ("wav" if path.suffix.lower() in {".wav", ".flac"} else "mp3")
-    target = unique_export_path(path.parent, build_export_filename(path, semitones, fmt, speed))
+    target = path.with_name(build_export_filename(path, semitones, fmt, speed))
     return PitchJob(path, target, semitones, fmt=fmt, tempo_ratio=speed)

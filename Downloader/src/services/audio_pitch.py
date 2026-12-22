@@ -7,11 +7,13 @@ import os
 import shutil
 import sys
 import tempfile
+from itertools import chain, count
 from pathlib import Path
 from typing import Any
 
 from src.core.process import is_cancellation_requested, run_cancellable_process
 from src.core.runtime import find_ffmpeg, find_rubberband
+from src.domain.native_paths import claim
 
 _FORMATS = {
     "wav": (".wav", ["-c:a", "pcm_s24le"]),
@@ -58,7 +60,7 @@ def render_pitch_shift(
 
 def render_audio_clip(
     source: str | Path, target: str | Path, semitones: int,
-    options: tuple = ("r3_finer", "wav", 1.0, 0.0, 0.0), cancel_check: Any = None,
+    options: tuple = ("r3_finer", "wav", 1.0, 0.0, 0.0), cancel_check: Any = None, keep_existing: bool = False,
 ) -> Path:
     engine, fmt, tempo_ratio, max_dur = options[:4]
     start_sec = float(options[4]) if len(options) > 4 else 0.0
@@ -79,8 +81,16 @@ def render_audio_clip(
             raise RuntimeError("Audio rendering cancelled.")
         if not staged.is_file() or staged.stat().st_size <= 44:
             raise RuntimeError("Rendered output file was empty or invalid.")
+        if keep_existing:
+            dst = _claim_free_name(dst)
         os.replace(staged, dst)
     return dst
+
+
+def _claim_free_name(path: Path) -> Path:
+    """Picked when the file is ready: another job may have taken the name while this one was waiting or working."""
+    names = chain([path], (path.with_stem(f"{path.stem}_{number}") for number in count(1)))
+    return next(name for name in names if claim(name, final=True))
 
 
 def _validate_paths(

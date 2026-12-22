@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .models import DownloadPreset, DownloadResult, JobState
+from .native_paths import claim
 
 _CLIP_EXTS = frozenset({".mp4", ".m4v", ".webm", ".mkv", ".mov"})
 _QUALITY = {"256": "8", "192": "6", "128": "4"}
@@ -20,7 +21,7 @@ def fit_preset(result: DownloadResult, preset: DownloadPreset, ffmpeg: str | Non
     if not plan or not ffmpeg:
         return result
     extension, codec = plan
-    target = _free_name(source.with_suffix(f".{extension}"))
+    target = _reserve_name(source.with_suffix(f".{extension}"))
     command = [ffmpeg, "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(source), "-vn", *codec, str(target)]
     done = _run(command, cancel)
     if cancel.is_set():
@@ -71,9 +72,10 @@ def _run(command: list[str], cancel) -> bool:
                 return False
 
 
-def _free_name(path: Path) -> Path:
+def _reserve_name(path: Path) -> Path:
+    """Hold the name with an empty file, so a job running at the same time cannot write over this one."""
     candidate, count = path, 2
-    while candidate.exists():
+    while not claim(candidate, final=True):
         candidate = path.with_stem(f"{path.stem} ({count})")
         count += 1
     return candidate
