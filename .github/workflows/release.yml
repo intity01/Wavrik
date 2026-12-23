@@ -65,6 +65,10 @@ jobs:
         run: |
           $p = Start-Process "dist/Wavi/Wavi.exe" -ArgumentList "--test-startup" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Frozen build failed --test-startup (exit $($p.ExitCode))." }
+          $info = (Get-Item "dist/Wavi/Wavi.exe").VersionInfo
+          if ($info.ProductName -ne "Wavi" -or $info.ProductVersion -ne "${{ steps.meta.outputs.version }}") {
+            throw "Wavi.exe says '$($info.ProductName) $($info.ProductVersion)' in its file details."
+          }
 
       - name: Build installer and portable zip
         shell: pwsh
