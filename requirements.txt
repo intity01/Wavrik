@@ -3,4 +3,4 @@ requests>=2.34.2,<3
 yt-dlp>=2026.12.12
 yt-dlp-ejs>=0.8,<1
 deno>=2.9,<3
-numpy>=2.0,<3
+numpy>=2.5.5,<3
