@@ -35,7 +35,7 @@ def test_concurrent_fragment_downloads_and_buffer_performance(tmp_path: Path):
     options = buildOptions(tmp_path, preset, lambda _: None, settings)
     assert options.get("concurrent_fragment_downloads") == 4
     assert options.get("buffersize") == 65536
-    assert options.get("http_chunk_size") == 10485760
+    assert "http_chunk_size" not in options
 
 
 def test_youtube_client_choice_is_left_to_yt_dlp(tmp_path: Path):

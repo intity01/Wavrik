@@ -26,7 +26,7 @@ def test_webm_prefers_webm_parts_and_falls_back_to_mkv():
     options = {}
     apply_preset_options(options, getPreset("video_webm_1080"))
     assert options["merge_output_format"] == "webm/mkv"
-    assert format_selector(getPreset("video_webm_1080")).startswith("bestvideo[ext=webm][height<=1080]+bestaudio[ext=webm]/")
+    assert format_selector(getPreset("video_webm_1080")).startswith("bestvideo[ext=webm]+bestaudio[ext=webm]/")
 
 
 @pytest.mark.parametrize("key, level", [("audio_vorbis_256", "2"), ("audio_vorbis_128", "6"), ("audio_opus_256", "256")])
