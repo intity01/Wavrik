@@ -10,6 +10,7 @@ from src.core.parser import validateUrl
 from src.core.sign_in import cookie_options
 
 from .audio_batch import download_all
+from .clip_names import clip_title
 from .cobalt_client import CobaltClient
 from .cobalt_downloader import CobaltDownloader
 from .cobalt_security import cobalt_ready
@@ -17,6 +18,7 @@ from .download_files import map_entries, metadata, resolve_output, resolve_thumb
 from .download_support import DownloadCancelled
 from .models import DownloadPreset, DownloadResult, JobState
 from .native_downloader import NativeDownloader, native_kind
+from .post_items import split_item
 from .turbo_settings import TurboSettings
 from .utils import percent
 from .yt_download import download as download_ytdlp
@@ -50,13 +52,14 @@ class MediaDownloader:
 
         settings = YtDownloadSettings.from_config(self.config)
         cookie = settings.cookie_file if cookie_file is None else cookie_file
-        options = metadataOptions(cookie, socket_timeout=settings.socket_timeout)
+        url, chosen = split_item(url)
+        options = metadataOptions(cookie, socket_timeout=settings.socket_timeout) | chosen
         with cookie_options(self.config, url) as cookies, yt_dlp.YoutubeDL(cookies | options) as ydl:
             info = ydl.extract_info(url, download=False)
         entries = list(info.get("entries") or []) if info else []
         if entries:
             return {
-                "type": "playlist", "title": info.get("title", "Playlist"),
+                "type": "playlist", "title": clip_title(info) or "Playlist",
                 "count": len(entries), "entries": map_entries(entries),
             }
         return {"type": "video", "metadata": metadata(info or {})}

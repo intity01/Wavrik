@@ -8,8 +8,10 @@ from pathlib import Path
 
 from src.core.sign_in import cookie_options
 
+from .clip_names import add_naming
 from .download_support import DownloadCancelled, log_error
 from .models import AttemptContext, DownloadPreset, DownloadResult, JobState
+from .post_items import split_item
 from .utils import friendly_error
 from .yt_options import YtDownloadSettings, buildOptions
 
@@ -25,7 +27,8 @@ def download(
     hook = owner._progress_hook(progress_callback)
     post_hook = owner._postprocessor_hook() if hasattr(owner, "_postprocessor_hook") else None
     settings = YtDownloadSettings.from_config(owner.config)
-    options = buildOptions(output_dir, preset, hook, settings, post_hook)
+    url, chosen = split_item(url)
+    options = buildOptions(output_dir, preset, hook, settings, post_hook) | chosen
     ctx = AttemptContext(output_dir, preset, options, started, settings)
     result = DownloadResult(False, JobState.FAILED, error="The download could not be completed.", engine="yt-dlp")
     for attempt in range(MAX_ATTEMPTS):
@@ -45,6 +48,7 @@ def _attempt(owner, url: str, ctx: AttemptContext) -> tuple[DownloadResult, bool
 
     try:
         with cookie_options(owner.config, url) as cookies, yt_dlp.YoutubeDL(cookies | ctx.options) as ydl:
+            add_naming(ydl, ctx.preset.key)
             info = ydl.extract_info(url, download=True)
         return _finish(owner, ctx, info or {}), False
     except DownloadCancelled:

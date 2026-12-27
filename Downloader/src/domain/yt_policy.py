@@ -38,8 +38,8 @@ def apply_rate_limit_protection(options: dict, settings) -> None:
 
 
 def retry_delays(sleep_interval: int = 1, max_sleep_interval: int = 10) -> dict[str, Callable[[int], int]]:
-    return {
-        kind: lambda attempt: min(sleep_interval * (2 ** attempt), max_sleep_interval)
+    return {  # yt-dlp passes the attempt by name, so it must be called n.
+        kind: lambda n: min(sleep_interval * (2 ** n), max_sleep_interval)
         for kind in ("http", "fragment", "extractor", "file_access")
     }
 
