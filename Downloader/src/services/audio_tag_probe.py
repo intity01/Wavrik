@@ -81,9 +81,14 @@ def parse_ffmetadata(text: str) -> dict[str, str]:
 
 def _ffmetadata(ffmpeg: str, path: Path) -> dict[str, str]:
     base = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", str(path)]
-    tags = parse_ffmetadata(_run([*base, "-f", "ffmetadata", "-"]))
-    if not tags:  # Ogg/Opus keep Vorbis comments on the audio stream, not the container.
-        tags = parse_ffmetadata(_run([*base, "-map_metadata", "0:s:a:0", "-f", "ffmetadata", "-"]))
+    tags = _own_tags([*base, "-f", "ffmetadata", "-"])
+    # Ogg/Opus keep Vorbis comments on the audio stream, not the container.
+    return tags or _own_tags([*base, "-map_metadata", "0:s:a:0", "-f", "ffmetadata", "-"])
+
+
+def _own_tags(cmd: list[str]) -> dict[str, str]:
+    """The tags of the file. FFmpeg always adds its own name as the encoder, also when there are none."""
+    tags = parse_ffmetadata(_run(cmd))
     tags.pop("encoder", None)
     return tags
 

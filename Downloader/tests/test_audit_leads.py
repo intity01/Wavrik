@@ -16,14 +16,18 @@ from src.domain.cobalt_models import CobaltResponse, CobaltStatus
 from src.domain.download_files import resolve_output
 from src.domain.native_manifest import build_command
 from src.domain.presets import getPreset
+from src.services import audio_tag_probe
 from src.services.audio_tagger import AudioMetadata, _ffmpeg_bin, apply_audio_metadata, read_audio_metadata
 from src.ui.wavi.items import FileItem
 from src.ui.wavi.tags_view import TagsView
 from src.ui.wavi.words import t
 
 
+@pytest.mark.parametrize("with_probe", [True, False], ids=["ffprobe", "as shipped"])
 @pytest.mark.parametrize("kind", ["mp3", "m4a", "flac", "opus", "ogg", "wav"])
-def test_an_emptied_tag_leaves_the_file_and_an_unread_one_stays(tmp_path: Path, kind: str):
+def test_an_emptied_tag_leaves_the_file_and_an_unread_one_stays(tmp_path: Path, monkeypatch, kind: str, with_probe: bool):
+    if not with_probe:  # The app is delivered with ffmpeg only.
+        monkeypatch.setattr(audio_tag_probe, "_bin", lambda name: _ffmpeg_bin() if name == "ffmpeg" else None)
     song = tmp_path / f"song.{kind}"
     subprocess.run([_ffmpeg_bin(), "-loglevel", "error", "-f", "lavfi", "-i", "sine=d=1", str(song)], check=True)
     apply_audio_metadata(song, AudioMetadata(title="T", artist="A", album="B"))
