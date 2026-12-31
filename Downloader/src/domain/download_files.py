@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .clip_names import clip_title
@@ -50,7 +51,9 @@ def map_entries(entries: list[dict]) -> list[dict]:
     return results
 
 
+_LONG_NAME = 100
 _IGNORE_EXTS = frozenset({".part", ".ytdl", ".tmp", ".temp"})
+_PICTURE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".webp"})  # The saved picture has the name of its clip.
 
 
 def _is_valid_output(path: Path) -> bool:
@@ -72,19 +75,19 @@ def resolve_output(folder: Path, info: dict, preset: DownloadPreset, started: fl
     entries = [entry for entry in info.get("entries") or [] if entry]
     requested = [item for each in entries or [info] for item in each.get("requested_downloads") or []]
     candidates = [Path(item["filepath"]) for item in requested if item.get("filepath")]
-    filename = info.get("_filename") or info.get("filepath")
-    if filename:
-        candidates.append(Path(filename))
+    candidates.extend(Path(info[key]) for key in ("filepath", "_filename") if info.get(key))
     if preset.media_type == "audio":
         candidates.extend(path.with_suffix(f".{preset.container}") for path in candidates[:])
     for path in candidates:
         if _is_valid_output(path):
             return path
+    if "entries" in info and not entries:
+        return None  # An empty list saved nothing, so a new file here belongs to another job.
     recent = [
         (mtime, path) for path in folder.glob("*")
-        if _is_valid_output(path) and (mtime := _safe_mtime(path)) >= started - 2
+        if path.suffix.lower() not in _PICTURE_EXTS and _is_valid_output(path) and (mtime := _safe_mtime(path)) >= started - 2
     ]
-    recent = _prefer_title_matches(recent, str(info.get("title") or ""))
+    recent = _title_matches(recent, str(info.get("title") or ""))
     return max(recent, key=lambda item: item[0])[1] if recent else None
 
 
@@ -92,26 +95,22 @@ def _squash(text: str) -> str:
     return "".join(ch for ch in text.casefold() if ch.isalnum())
 
 
-def _prefer_title_matches(recent: list[tuple[float, Path]], title: str) -> list[tuple[float, Path]]:
-    """Concurrent jobs share a folder, so favour files that carry this media's title."""
+def _title_matches(recent: list[tuple[float, Path]], title: str) -> list[tuple[float, Path]]:
+    """Other jobs and programs save here too, so with a title only files that carry it can be the result."""
     needle = _squash(title)
-    matches = [item for item in recent if needle and needle in _squash(item[1].stem)]
-    return matches or recent
+    if not needle:  # Without a title every new file fits; a title of signs only has to be there as it is.
+        return [item for item in recent if title.strip() in item[1].stem]
+    return [item for item in recent if needle in _squash(item[1].stem) or _is_cut(item[1].stem, needle)]
 
 
-def _is_safe_file(path: Path) -> bool:
-    try:
-        return path.is_file()
-    except OSError:
-        return False
+def _is_cut(stem: str, needle: str) -> bool:
+    """Long titles are cut in file names. A short name that starts the same is another clip."""
+    plain = re.sub(r" \(\d+\)$", "", stem)
+    return len(plain) >= _LONG_NAME and needle.startswith(_squash(plain))
 
 
-def resolve_thumbnail(folder: Path, started: float) -> Path | None:
-    thumbnail_dir = folder / "thumbnails"
-    if not thumbnail_dir.exists():
-        return None
-    recent = [
-        (mtime, path) for path in thumbnail_dir.glob("*")
-        if _is_safe_file(path) and (mtime := _safe_mtime(path)) >= started - 2
-    ]
-    return max(recent, key=lambda item: item[0])[1] if recent else None
+def saved_picture(info: dict) -> Path | None:
+    """The picture that was saved next to this clip, or to the first clip of a post."""
+    clips = [entry for entry in info.get("entries") or [] if entry] or [info]
+    paths = [Path(p["filepath"]) for clip in clips for p in clip.get("thumbnails") or [] if p.get("filepath")]
+    return next((path for path in paths if _is_valid_output(path)), None)

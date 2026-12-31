@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 
 from src.core.crash_handler import install_crash_handler
 from src.core.json_store import JsonStore
-from src.domain.download_files import resolve_output, resolve_thumbnail
+from src.domain.download_files import resolve_output, saved_picture
 from src.domain.models import DownloadPreset, MediaType
 from src.domain.native_downloader import NativeDownloader
 from src.domain.yt_options import YtDownloadSettings, buildOptions
@@ -213,13 +213,12 @@ def test_a3_resolve_output_and_thumbnail_survives_concurrent_file_deletion(tmp_p
     out = resolve_output(folder, {}, preset, time.time())
     assert out == target
 
-    # Same for resolve_thumbnail
-    thumb_dir = folder / "thumbnails"
-    thumb_dir.mkdir()
-    thumb = thumb_dir / "thumb.jpg"
+    # The picture is the one yt-dlp names, never just the newest one in the folder.
+    thumb = folder / "thumb.jpg"
     thumb.write_bytes(b"image")
-    resolved_thumb = resolve_thumbnail(folder, time.time())
-    assert resolved_thumb == thumb
+    (folder / "another job.jpg").write_bytes(b"image")
+    assert saved_picture({"thumbnails": [{"filepath": str(folder / "gone.jpg")}, {"filepath": str(thumb)}]}) == thumb
+    assert saved_picture({"thumbnails": [{"url": "https://example.com/a.jpg"}]}) is None
 
 
 

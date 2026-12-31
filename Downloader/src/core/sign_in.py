@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import os
 import threading
 import time
@@ -15,6 +16,7 @@ from . import cookie_text, dpapi
 
 _FILE = "sign_in.dat"
 _TOO_BIG = 10_000_000
+_LOG = logging.getLogger(__name__)
 _stores: dict[Path, SignIns] = {}
 _stores_lock = threading.Lock()
 
@@ -29,20 +31,31 @@ class SignIns:
 
     def _read(self) -> dict[str, list[str]]:
         try:
-            return json.loads(dpapi.unprotect(self.path.read_bytes()))
-        except (OSError, ValueError):  # No file, another Windows account, or damaged: nobody is signed in.
+            return self._stored()
+        except OSError:
+            return {}
+
+    def _stored(self) -> dict[str, list[str]]:
+        """Like _read, but a file that another program holds is an error: writing then would lose the others."""
+        try:
+            data = _patiently(self.path.read_bytes)
+        except FileNotFoundError:
+            return {}
+        try:
+            return json.loads(dpapi.unprotect(data))
+        except (OSError, ValueError):  # Another Windows account, or damaged: nobody is signed in.
             return {}
 
     def _write(self, rows: dict[str, list[str]]) -> None:
         if not rows:
-            self.path.unlink(missing_ok=True)
+            _patiently(lambda: self.path.unlink(missing_ok=True))
             return
         temp = self.path.with_suffix(".tmp")
         with temp.open("wb") as file:
             file.write(dpapi.protect(json.dumps(rows).encode()))
             file.flush()
             os.fsync(file.fileno())
-        os.replace(temp, self.path)
+        _patiently(lambda: os.replace(temp, self.path))
 
     def sites(self) -> dict[str, int]:
         """Signed-in sites and when each sign-in ends (0 when unknown)."""
@@ -57,7 +70,7 @@ class SignIns:
         found = cookie_text.rows_by_site(text)
         if found:
             with self._lock:
-                self._write(self._read() | found)
+                self._write(self._stored() | found)
                 self.stamp += 1
         return list(found)
 
@@ -70,7 +83,7 @@ class SignIns:
     def remove(self, site: str = "") -> None:
         """Sign out of one site, or of all of them."""
         with self._lock:
-            self._write({name: rows for name, rows in self._read().items() if site and name != site})
+            self._write({name: rows for name, rows in self._stored().items() if name != site} if site else {})
             self.stamp += 1
 
     @contextmanager
@@ -84,14 +97,27 @@ class SignIns:
             return
         stream = io.StringIO(cookie_text.HEADER + "\n".join(rows) + "\n")
         yield {"cookiefile": stream}
-        self._keep_renewed(site, stream.getvalue(), stamp)
+        try:
+            self._keep_renewed(site, stream.getvalue(), stamp)
+        except OSError:  # The work itself is done. The sign-in from before stays.
+            _LOG.warning("A renewed sign-in could not be saved")
 
     def _keep_renewed(self, site: str, text: str, stamp: int) -> None:
         """Sites replace cookies while they are used. Only reached when the work succeeded."""
         renewed = cookie_text.rows_by_site(text).get(site)
         with self._lock:
-            if renewed and stamp == self.stamp and renewed != (rows := self._read()).get(site):
+            if renewed and stamp == self.stamp and renewed != (rows := self._stored()).get(site):
                 self._write(rows | {site: renewed})
+
+
+def _patiently(work):
+    """Virus scanners hold a file for a moment after it changes."""
+    for wait in (0.05, 0.1, 0.15, 0.2):
+        try:
+            return work()
+        except PermissionError:
+            time.sleep(wait)
+    return work()
 
 
 def sign_ins(config) -> SignIns | None:

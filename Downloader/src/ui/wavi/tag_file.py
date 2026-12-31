@@ -19,26 +19,24 @@ class TagFile(QObject):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.path, self._values = "", None
-        self._signals = AudioTagSignals(self)
-        self._signals.succeeded.connect(self._succeeded)
-        self._signals.failed.connect(lambda operation, _message: self.failed.emit(self.path, operation))
+        self.path = ""  # The file that was read last, which is the one on screen.
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(1)  # A save waits for the read before it.
 
     def read(self, path: str) -> None:
         self.path = path
-        self._pool.start(AudioTagWorker(OP_LOAD, partial(read_audio_metadata, path), self._signals))
+        self._start(OP_LOAD, partial(read_audio_metadata, path), lambda found: self.loaded.emit(path, found))
 
     def write(self, values: AudioMetadata) -> None:
-        self._values = values
-        self._pool.start(AudioTagWorker(OP_APPLY, partial(apply_audio_metadata, self.path, values), self._signals))
+        path = self.path
+        self._start(OP_APPLY, partial(apply_audio_metadata, path, values), lambda _: self.saved.emit(path, values))
 
-    def _succeeded(self, operation: str, result) -> None:
-        if operation == OP_LOAD:
-            self.loaded.emit(self.path, result)
-        else:
-            self.saved.emit(self.path, self._values)
+    def _start(self, operation: str, task, done) -> None:
+        """Each job answers for its own file, as another one can be opened before it ends."""
+        signals, path = AudioTagSignals(self), self.path
+        signals.succeeded.connect(lambda _operation, result: (signals.deleteLater(), done(result)))
+        signals.failed.connect(lambda *_: (signals.deleteLater(), self.failed.emit(path, operation)))
+        self._pool.start(AudioTagWorker(operation, task, signals))
 
     def cleanup(self) -> None:
         self._pool.waitForDone(5000)

@@ -77,7 +77,7 @@ class RowDelegate(QStyledItemDelegate):
         _line(painter, layout.title, item.title, font(15, True), c["text"])
         tone = c["danger"] if item.state == "fail" else c["success"] if item.is_new and item.state == "ok" else c["text_muted"]
         _line(painter, layout.detail, item.detail(), font(13), tone)
-        if item.state == "ok" and item.key:
+        if item.state == "ok" and item.key and not item.lost:
             painter.setFont(font(15, True))
             painter.setPen(QColor(c["text"]))
             painter.drawText(layout.side, _LEFT, item.key)

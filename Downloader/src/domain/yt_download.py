@@ -4,19 +4,25 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 from src.core.sign_in import cookie_options
 
 from .clip_names import add_naming
+from .download_files import saved_picture
 from .download_support import DownloadCancelled, log_error
 from .models import AttemptContext, DownloadPreset, DownloadResult, JobState
 from .post_items import split_item
+from .site_pace import is_busy
 from .utils import friendly_error
 from .yt_options import YtDownloadSettings, buildOptions
 
 MAX_ATTEMPTS = 3
-_RETRYABLE_TOKENS = ("403", "429", "forbidden", "rate limit", "too many requests", "unavailable", "try again later")
+_RETRYABLE_TOKENS = (
+    "403", "429", "forbidden", "rate limit", "too many requests", "service unavailable",
+    "temporarily unavailable", "error code: 152", "try again later",
+)
 
 
 def download(
@@ -26,7 +32,7 @@ def download(
     started = time.time()
     hook = owner._progress_hook(progress_callback)
     post_hook = owner._postprocessor_hook() if hasattr(owner, "_postprocessor_hook") else None
-    settings = YtDownloadSettings.from_config(owner.config)
+    settings = replace(YtDownloadSettings.from_config(owner.config), spread_out=is_busy(url))
     url, chosen = split_item(url)
     options = buildOptions(output_dir, preset, hook, settings, post_hook) | chosen
     ctx = AttemptContext(output_dir, preset, options, started, settings)
@@ -65,7 +71,7 @@ def _attempt(owner, url: str, ctx: AttemptContext) -> tuple[DownloadResult, bool
 
 def _finish(owner, ctx: AttemptContext, info: dict) -> DownloadResult:
     file_path = owner._resolve_output(ctx.output_dir, info, ctx.preset, ctx.started)
-    thumbnail = owner._resolve_thumbnail(ctx.output_dir, ctx.started) if ctx.settings.download_thumbnail else None
+    thumbnail = saved_picture(info) if ctx.settings.download_thumbnail else None
     owner.lastDownloadedFile = file_path
     if not file_path:
         return DownloadResult(False, JobState.FAILED, error="The output file could not be found.")

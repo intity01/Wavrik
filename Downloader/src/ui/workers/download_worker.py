@@ -32,7 +32,7 @@ class DownloadWorker(QRunnable):
         self.downloader = dl.newSession() if hasattr(dl, "newSession") else dl
         self.output_dir, self.signals = Path(cfg.output_dir), cfg.signals
         self.history, self.title, self.engine = cfg.history, cfg.title, cfg.engine
-        self.cancelled = False
+        self.cancelled = self.recorded = False
         self._last_status: tuple[str, str] | None = None
         self._last_progress_time: float = 0.0
         self.setAutoDelete(True)
@@ -106,6 +106,8 @@ class DownloadWorker(QRunnable):
             self.signals.finished.emit(self.url, error_result)
 
     def _record(self, result) -> None:
+        if self.recorded:
+            return  # The app is closing and has already kept this link.
         try:
             file_path = result.file_path
             size = file_path.stat().st_size if file_path and file_path.exists() else 0
@@ -124,6 +126,7 @@ class DownloadWorker(QRunnable):
                 thumbnail_path=thumbnail_path,
             )
             self.history.addEntry(rec)
+            self.recorded = True
             if result.state == JobState.CANCELLED:
                 self._emit_status("cancelled", "Download cancelled")
             elif result.state == JobState.COMPLETED:

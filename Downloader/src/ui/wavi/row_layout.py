@@ -38,7 +38,7 @@ class RowLayout:
 
     def _settled(self, item: FileItem, top: QRect, right: int) -> int:
         right = self._button("more", top, right, _BUTTON)
-        if item.state == "ok":
+        if item.state == "ok" and not item.lost:
             self.side = QRect(right - _GAP - _BUTTON, top.top(), _BUTTON, HEIGHT)
             return right - _GAP - _BUTTON
         width = QFontMetrics(font(15, True)).horizontalAdvance(retry_text(item)) + 16
@@ -53,4 +53,6 @@ class RowLayout:
 
 
 def retry_text(item: FileItem) -> str:
+    if item.lost:
+        return t("row.again")
     return t({"login": "sign.in", "update": "up.fix"}[item.fix]) if item.fix else t("row.retry" if item.state == "fail" else "row.resume")

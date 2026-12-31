@@ -40,6 +40,7 @@ class FileItem:
     error: str = ""
     is_new: bool = False
     unread: bool = False
+    gone: bool = False
     fix: str = ""
     had_sign_in: bool = False
     tool: str = ""
@@ -49,6 +50,11 @@ class FileItem:
     @property
     def busy(self) -> bool:
         return self.state in BUSY
+
+    @property
+    def lost(self) -> bool:
+        """The file is gone, but its link can fetch it again."""
+        return self.state == "ok" and self.gone and bool(self.url)
 
     @property
     def sound(self) -> bool:
@@ -74,6 +80,10 @@ class FileItem:
             return t("fail.tool") if self.tool else t("sign.again") if self.fix == "login" and self.had_sign_in else problem(self.error)
         if self.state in {"read", "queue", "stop"}:
             return t({"read": "row.read", "queue": "row.queue", "stop": "row.stopped"}[self.state])
+        if self.gone and self.state == "ok":
+            return t("row.gone")
+        if self.error and self.state == "ok":
+            return t("row.partly")
         length = clock(self.duration) if self.duration else ""
         if self.state == "load":
             parts = (self.file_type(), self._time_left())
@@ -108,18 +118,20 @@ def from_entry(entry: dict) -> FileItem:
         duration=float(entry.get("duration") or analysis.get("duration_sec") or 0), height=int(entry.get("height") or 0),
         key=short_key(str(analysis.get("key") or "")), bpm=float(analysis.get("bpm") or 0),
         thumb=str(entry.get("thumbnailPath") or ""), error=str(entry.get("error") or ""), entry=entry,
+        unread=bool(entry.get("unread")),
     )
 
 
 def from_history(entries: list[dict]) -> list[FileItem]:
-    """Newest first. An older try at the same file or link is left out."""
+    """Newest first. An older try at the same file, or at the same link and file type, is left out."""
     items, paths, links = [], set(), set()
     for entry in entries:
-        path, url = str(entry.get("filePath") or "").lower(), str(entry.get("url") or "")
+        path = str(entry.get("filePath") or "").lower()
+        link = (str(entry.get("url") or ""), formats.key_from_label(str(entry.get("format") or "")))
         done = entry.get("status") == "completed"
-        if (path and path in paths) or (not done and url in links) or (done and not path):
+        if (path and path in paths) or (not done and link in links) or (done and not path):
             continue
         paths.add(path)
-        links.add(url)
+        links.add(link)
         items.append(from_entry(entry))
     return items

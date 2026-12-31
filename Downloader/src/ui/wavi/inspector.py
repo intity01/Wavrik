@@ -49,6 +49,7 @@ class Inspector(QObject):
         self._downloader, self._thumbs = downloader, thumbs
         self._running: dict[str, tuple[MetaWorker, WorkerSignals]] = {}
         self._known: dict[str, LinkMeta] = {}
+        self._held: set[str] = set()
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(3)
 
@@ -58,7 +59,10 @@ class Inspector(QObject):
     def get(self, url: str) -> LinkMeta | None:
         return self._known.get(url)
 
-    def read(self, url: str) -> None:
+    def read(self, url: str, hold: bool = False) -> None:
+        """With `hold` a row of the list waits for the answer, so clearing the link field does not stop it."""
+        if hold:
+            self._held.add(url)
         if url in self._running:
             return
         signals = WorkerSignals(self)
@@ -70,8 +74,9 @@ class Inspector(QObject):
         self._pool.start(worker)
 
     def cancel(self, url: str) -> None:
-        if job := self._running.pop(url, None):
+        if url not in self._held and (job := self._running.pop(url, None)):
             job[0].cancel()
+            job[1].blockSignals(True)  # Its answer could be taken for the one of a newer read.
 
     def _read(self, url: str, raw: dict) -> None:
         title = str(raw.get("title") or "Untitled")
@@ -90,15 +95,18 @@ class Inspector(QObject):
     def _settle(self, url: str, meta: LinkMeta) -> None:
         if self._running.pop(url, None) is None:
             return
+        self._held.discard(url)
         self._known[url] = meta
         self._thumbs.fetch(url, meta.image)
         self.ready.emit(url, meta)
 
     def _failed(self, url: str, message: str) -> None:
+        self._held.discard(url)
         if self._running.pop(url, None) is not None:
             self.failed.emit(url, message)
 
     def cleanup(self) -> None:
+        self._held.clear()
         for url in list(self._running):
             self.cancel(url)
         self._pool.clear()

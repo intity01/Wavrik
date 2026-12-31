@@ -8,6 +8,15 @@ from datetime import UTC, datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+from .private_text import hide_links
+
+
+class _Private(logging.Formatter):
+    """Links never reach the log, not even inside an error or its traceback."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return hide_links(super().format(record))
+
 
 class Logger:
     """Small facade over Python logging."""
@@ -26,11 +35,11 @@ class Logger:
         file_handler = RotatingFileHandler(
             self.logFile, maxBytes=10 * 1024 * 1024, backupCount=5, encoding="utf-8"
         )
-        file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        file_handler.setFormatter(_Private("%(asctime)s %(levelname)s %(message)s"))
         self.logger.addHandler(file_handler)
         if sys.stdout is not None:
             stream_handler = logging.StreamHandler(sys.stdout)
-            stream_handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+            stream_handler.setFormatter(_Private("%(levelname)s: %(message)s"))
             self.logger.addHandler(stream_handler)
 
     def setLevel(self, level: str) -> None:

@@ -12,6 +12,7 @@ class PanelTools:
     """Part of PanelControl. `items` holds the chosen files when there are two or more, else it is empty."""
 
     items: list[FileItem]
+    _saving: dict[str, FileItem]
 
     def targets(self) -> list[FileItem]:
         return list(self.items) if self.items else [self.item] if self.item else []
@@ -30,6 +31,8 @@ class PanelTools:
         self._show("")
 
     def open_tool(self, tool: str) -> None:
+        if not any(item.sound for item in self.targets()):
+            return
         self.tool = tool
         self._show("tool")
         self.panel.back.setFocus()
@@ -55,29 +58,34 @@ class PanelTools:
         self.panel.back.setFocus()
 
     def save_tags(self, values) -> None:
+        self._saving[self.item.path] = self.item
         self.player.load(None)  # The file is written over, which Windows refuses while it is open.
         self.tag_file.write(values)
 
     def _tags_saved(self, path: str, values) -> None:
-        item = self.item
-        if item is None or item.path != path:
-            return  # Another file was opened meanwhile, and it is already in the player.
-        self.player.load(path)
+        item = self._saving[path]
+        is_open = item is self.item  # Else another file was opened meanwhile, and it is already in the player.
+        if is_open:
+            self.player.load(path)
         facts = {"title": values.title} if values.title else {}
         if values.cover_path:
             item.thumb = facts["thumbnailPath"] = values.cover_path
         item.title = values.title or item.title
         history_edits.update(self._history, item.entry, facts)
         self.told.emit(t("tags.saved"), item)
-        if self.view == "tags":
+        if is_open and self.view == "tags":
             self._show("file")
 
     def _tags_failed(self, path: str, operation: str) -> None:
+        is_open = self.item is not None and self.item.path == path
         if operation == "load":
-            if self.view == "tags":
+            if is_open and self.view == "tags":
                 self.widget.show_tags(None)
             return
-        if self.item and self.item.path == path:
+        item = self._saving[path]
+        if is_open:
             self.player.load(path)
-        if self.view == "tags":
+        if is_open and self.view == "tags":
             self.widget.show_failed()
+        else:
+            self.told.emit(t("tags.fail.save"), item)

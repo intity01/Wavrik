@@ -6,6 +6,7 @@ import subprocess
 import time
 from pathlib import Path
 
+_SOUND_TYPES = frozenset({".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac", ".mka"})
 POLL_SECONDS = 1.0
 IDLE_TIMEOUT_SECONDS = 300.0
 MAX_RUNTIME_SECONDS = 12 * 3600.0
@@ -44,9 +45,11 @@ def wait_for_ffmpeg(proc: subprocess.Popen, target: Path, cancel) -> str | None:
 
 
 def build_command(executable: str, url: str, target: Path) -> list[str]:
+    """Without -map only the best picture and sound are kept. A sound file gets no picture."""
+    sound_only = ["-vn"] if target.suffix.lower() in _SOUND_TYPES else []
     return [
         executable, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
         "-protocol_whitelist", "http,https,tcp,tls,crypto",
         "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5",
-        "-rw_timeout", "15000000", "-i", url, "-map", "0", "-c", "copy", str(target),
+        "-rw_timeout", "15000000", "-i", url, "-sn", *sound_only, "-c", "copy", str(target),
     ]

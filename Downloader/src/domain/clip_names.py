@@ -96,8 +96,11 @@ def _move_to_free_name(source: Path, name: str) -> Path:
     plain = source.with_name(name)
     for count in range(1, 10_000):
         target = plain if count == 1 else plain.with_name(f"{plain.stem} ({count}){plain.suffix}")
-        if not claim(target, final=True):
-            continue
+        try:
+            if not claim(target, final=True):
+                continue
+        except OSError:
+            break  # The name cannot be made here, for example because the path is too long.
         try:
             os.replace(source, target)
             return target

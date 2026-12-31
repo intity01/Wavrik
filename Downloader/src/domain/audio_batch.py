@@ -9,7 +9,7 @@ from pathlib import Path
 from .models import DownloadResult, JobState
 from .presets import PRESETS
 
-STALE_PARTIAL_SECONDS = 60
+STALE_PARTIAL_SECONDS = 7 * 24 * 3600  # A stopped download can still be resumed from its partial file.
 
 
 def download_all(owner, url: str, output_dir: Path, progress_callback: Callable | None, engine: str) -> DownloadResult:

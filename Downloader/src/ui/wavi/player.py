@@ -12,7 +12,7 @@ class Player(QObject):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.seconds = 0.0
+        self.seconds, self._path = 0.0, None
         self._sound = AudioTransportController(self)
         self._sound.stateChanged.connect(lambda *_: self.changed.emit())
         self._sound.positionChanged.connect(self._moved)
@@ -24,8 +24,12 @@ class Player(QObject):
     def load(self, path: str | None) -> None:
         """Change the file. None lets go of it, so that it can be moved or deleted."""
         self.stop()
+        self._path = path
         self._sound.setSlotA(path)
         self.seconds = 0.0
+
+    def holds(self, path: str) -> bool:
+        return self._path == path
 
     def toggle(self) -> None:
         if self.playing:

@@ -24,6 +24,7 @@ class TagsView(QWidget):
     def __init__(self, item: FileItem):
         super().__init__()
         self._file, self._path, self._cover, self._comment = item.path, Path(item.path), "", ""
+        self._read: AudioMetadata | None = None
         self.edits: dict[str, QLineEdit] = {}
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 0, 0, 0)
@@ -74,6 +75,7 @@ class TagsView(QWidget):
 
     def show_tags(self, values: AudioMetadata | None) -> None:
         """What the file holds now; None when it could not be read. Nothing typed meanwhile is replaced."""
+        self._read = values
         self._comment = values.comment if values else ""  # Not shown, but kept as it is.
         for name, edit in self.edits.items():
             if values and not edit.text():
@@ -100,4 +102,5 @@ class TagsView(QWidget):
         self.status.setText(t("tags.saving"))
         self.status.show()
         values = {name: edit.text().strip() for name, edit in self.edits.items()}
-        self.save_asked.emit(AudioMetadata(**values, comment=self._comment, cover_path=self._cover))
+        cleared = tuple(name for name, text in values.items() if self._read and getattr(self._read, name) and not text)
+        self.save_asked.emit(AudioMetadata(**values, comment=self._comment, cover_path=self._cover, cleared=cleared))

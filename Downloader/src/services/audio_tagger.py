@@ -17,6 +17,8 @@ from src.services.audio_tag_probe import probe_tags
 COVER_EXTS = {".mp3", ".flac", ".m4a", ".mp4"}
 TAG_FIELDS = ("title", "artist", "album", "date", "track", "genre", "comment")
 _FFMPEG_TIMEOUT_SEC = 120
+_OTHER_NAMES = {"artist": ("author",), "date": ("year",), "track": ("tracknumber",)}
+_TAGS_ON_STREAM = frozenset({".ogg", ".opus"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +31,7 @@ class AudioMetadata:
     genre: str = ""
     comment: str = ""
     cover_path: str = ""
+    cleared: tuple[str, ...] = ()  # An empty field is left alone in the file unless it is named here.
 
 
 def _ffmpeg_bin() -> str:
@@ -48,9 +51,12 @@ def _build_tag_cmd(src: Path, staged: Path, meta: AudioMetadata, has_cover: bool
     cmd.extend(["-c", "copy"])
     if staged.suffix.lower() == ".mp3":
         cmd.extend(["-id3v2_version", "3"])
-    for key in TAG_FIELDS:
-        if val := getattr(meta, key, ""):
-            cmd.extend(["-metadata", f"{key}={val}"])
+    changes = {name: "" for key in meta.cleared for name in (key, *_OTHER_NAMES.get(key, ()))}
+    changes |= {key: val for key in TAG_FIELDS if (val := getattr(meta, key, ""))}
+    for key, val in changes.items():
+        cmd.extend(["-metadata", f"{key}={val}"])
+        if staged.suffix.lower() in _TAGS_ON_STREAM:
+            cmd.extend(["-metadata:s:a:0", f"{key}={val}"])
     cmd.append(str(staged))
     return cmd
 

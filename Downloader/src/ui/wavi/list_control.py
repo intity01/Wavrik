@@ -10,6 +10,7 @@ from . import formats, voice
 from .choosing import Choosing
 from .items import FileItem, from_history
 from .pictures import Pictures
+from .take_back import TakeBack
 from .words import t
 
 _LIMIT = 1000
@@ -19,8 +20,11 @@ class ListControl(QObject):
     def __init__(self, window, history):
         super().__init__(window)
         self._window, self._history = window, history
+        self.take_back = TakeBack(window.downloads, window.model, history)
         self._model, self._files = window.model, window.files
-        items = from_history(history.getHistory(_LIMIT))
+        window.downloads.is_listed = lambda item: item in self._model.items
+        items = from_history(history_edits.newest(history, _LIMIT))
+        history_edits.drop_others(history, _LIMIT, [item.entry for item in items])
         for item in items:
             item.thumb = window.thumbs.path(item.url) or item.thumb
         self._pictures = Pictures(self._files, window.thumbs, window.inspector)
@@ -80,7 +84,8 @@ class ListControl(QObject):
         for row in rows:
             w.downloads.start(row)
         words = t("toast.many", n=len(rows)) if len(rows) > 1 else t("toast.start", format=formats.short_name(rows[0].preset))
-        w.toast.say(words, t("cancel"), lambda: self._cancel(rows))
+        self.take_back.rows = rows
+        w.toast.say(words, t("cancel"), self.take_back.run)
 
     def _add(self, rows: list[FileItem]) -> None:
         for row in rows:
@@ -92,20 +97,13 @@ class ListControl(QObject):
         for entry in meta.entries:
             self._window.thumbs.fetch(str(entry.get("url") or ""), str(entry.get("thumbnail") or ""))
 
-    def _cancel(self, rows: list[FileItem]) -> None:
-        """Take back a start. Files that are already done stay."""
-        gone = [row for row in rows if row.state != "ok"]
-        for row in gone:
-            self._window.downloads.stop(row)
-            history_edits.remove(self._history, row.entry)
-        self._model.remove(gone)
-
     def _expand(self, item: FileItem, rows: list[FileItem]) -> None:
         if item not in self._model.items:
             return
         for row in rows:
             row.thumb = row.thumb or self._window.thumbs.path(row.url)
         self._model.replace(item, rows)
+        self.take_back.replaced(item, rows)
 
     def _finished(self, item: FileItem) -> None:
         if item not in self._model.items:

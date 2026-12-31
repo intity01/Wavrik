@@ -13,7 +13,7 @@ from .cobalt_models import CobaltResponse, CobaltStatus
 from .cobalt_security import is_loopback_url, safe_media_filename, validate_media_url
 from .cobalt_stream import MAX_STREAM_BYTES, CancelledDownload, open_media_stream, report, write_stream
 from .models import DownloadPreset, DownloadResult, JobState, MediaType
-from .native_paths import target_path
+from .native_paths import reserve_target
 from .utils import friendly_error
 
 
@@ -113,8 +113,8 @@ class CobaltDownloader:
         name = safe_media_filename(resp.filename, _fallback_extension(preset))
         ext = name.rsplit(".", 1)[-1]
         if not resp.filename:
-            return target_path(folder, resp.url, stream_resp.headers.get("content-disposition", ""), ext)
-        return target_path(folder, resp.url, f'filename="{name}"', ext)
+            return reserve_target(folder, resp.url, stream_resp.headers.get("content-disposition", ""), ext)
+        return reserve_target(folder, resp.url, f'filename="{name}"', ext)
 
     def _write_stream(
         self, resp: requests.Response, temporary: Path, total: int,
