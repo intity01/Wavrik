@@ -12,7 +12,7 @@ def test_audio_and_video_quality_are_not_cross_wired(tmp_path: Path):
     audio_options = buildOptions(tmp_path, audio, lambda _data: None, settings)
     video_options = buildOptions(tmp_path, video, lambda _data: None, settings)
     assert audio_options["postprocessors"][0]["preferredquality"] == "320"
-    assert "height<=1080" in video_options["format"]
+    assert video_options["format_sort"] == ["res:1080"]
     assert "postprocessors" not in video_options
     assert video_options["socket_timeout"] == 30
 

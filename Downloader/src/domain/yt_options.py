@@ -103,7 +103,7 @@ def _base_options(
     safe_pattern = sanitize_rename_pattern(settings.rename_pattern)
     options = {
         "format": format_selector(preset),
-        "outtmpl": str(output_dir / (template(safe_pattern) + ".%(ext)s")),
+        "outtmpl": str(output_dir / (template(safe_pattern) + ".%(clip_key)s.%(ext)s")),
         "progress_hooks": [hook], "quiet": True, "no_warnings": True,
         "continuedl": True, "noplaylist": True, "windowsfilenames": True,
         "socket_timeout": settings.socket_timeout, "retries": settings.retry_count,
@@ -113,8 +113,7 @@ def _base_options(
         "skip_unavailable_fragments": False, "ignoreerrors": False,
         "nooverwrites": preset.container != "all",
         "concurrent_fragment_downloads": 4,
-        "buffersize": 65536,
-        "http_chunk_size": 10485760,
+        "buffersize": 65536,  # No http_chunk_size: it breaks clips sent in parts, and YouTube sets its own.
     }
     if postprocessor_hook:
         options["postprocessor_hooks"] = [postprocessor_hook]

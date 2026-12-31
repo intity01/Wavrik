@@ -89,6 +89,9 @@ def test_yt_download_reports_last_error_after_retries(tmp_path: Path):
         def __exit__(self, *_exc):
             return False
 
+        def add_post_processor(self, *_args, **_kwargs):
+            pass
+
         def extract_info(self, *_args, **_kwargs):
             raise RuntimeError("HTTP Error 429: Too Many Requests")
 

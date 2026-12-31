@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .clip_names import clip_title
 from .models import DownloadPreset
+from .post_items import mark_shared_links
 
 _SOUND_EXTS = frozenset({"mp3", "m4a", "aac", "ogg", "opus", "wav", "flac", "alac", "mka"})
 
 
 def metadata(info: dict) -> dict:
     return {
-        "title": info.get("title", "Unknown title"),
+        "title": clip_title(info) or "Unknown title",
         "duration": int(info.get("duration") or 0),
         "thumbnail": info.get("thumbnail", ""),
         "uploader": info.get("uploader", "Unknown creator"),
@@ -23,8 +25,13 @@ def _shape(info: dict) -> dict:
     """Tell sound-only items from clips, and how sharp the best clip is."""
     formats = [f for f in info.get("formats") or [info] if isinstance(f, dict)]
     clips = [f for f in formats if f.get("vcodec") != "none" and f.get("ext") not in _SOUND_EXTS]
-    height = max((int(f.get("height") or 0) for f in clips), default=0)
+    height = max((_sharpness(f) for f in clips), default=0)
     return {"kind": "video" if clips else "audio", "height": height}
+
+
+def _sharpness(clip: dict) -> int:
+    """The shorter side, so an upright 1080x1920 clip is 1080p like a wide one."""
+    return min((int(clip[side]) for side in ("height", "width") if clip.get(side)), default=0)
 
 
 def map_entries(entries: list[dict]) -> list[dict]:
@@ -35,10 +42,11 @@ def map_entries(entries: list[dict]) -> list[dict]:
             url = f"https://www.youtube.com/watch?v={url}"
         thumbnails = [t.get("url") for t in item.get("thumbnails") or [] if t.get("url")]
         results.append({
-            "title": item.get("title", "Untitled"), "url": url,
+            "title": clip_title(item) or "Untitled", "url": url,
             "duration": int(item.get("duration") or 0),
             "thumbnail": item.get("thumbnail") or (thumbnails[-1] if thumbnails else ""),
         })
+    mark_shared_links(results)
     return results
 
 
@@ -61,7 +69,8 @@ def _safe_mtime(path: Path) -> float:
 
 
 def resolve_output(folder: Path, info: dict, preset: DownloadPreset, started: float) -> Path | None:
-    requested = info.get("requested_downloads") or []
+    entries = [entry for entry in info.get("entries") or [] if entry]
+    requested = [item for each in entries or [info] for item in each.get("requested_downloads") or []]
     candidates = [Path(item["filepath"]) for item in requested if item.get("filepath")]
     filename = info.get("_filename") or info.get("filepath")
     if filename:
