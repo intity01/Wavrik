@@ -6,8 +6,16 @@ import io
 import sys
 from unittest.mock import MagicMock
 
+import pytest
+
 from src.core.config import Config
 import main
+
+
+@pytest.fixture(autouse=True)
+def _own_folder(monkeypatch, tmp_path):
+    """The checks write a log, which must not end up in the real one of this computer."""
+    monkeypatch.setenv("APPDATA", str(tmp_path))
 
 
 def test_main_version_prints_config_version(monkeypatch):

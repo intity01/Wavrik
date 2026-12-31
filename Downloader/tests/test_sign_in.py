@@ -131,3 +131,35 @@ def test_no_profile_means_no_cookies():
 
 def test_members_only_is_a_sign_in_problem():
     assert "login" in friendly_error("Join this channel to get access to members-only content like this video")
+
+
+def _held(monkeypatch, name: str) -> None:
+    """Another program holds the file, as a virus scanner does."""
+    def refuse(*_args):
+        raise PermissionError(13, "in use")
+
+    monkeypatch.setattr("src.core.sign_in.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr(f"src.core.sign_in.{name}", refuse)
+
+
+def test_a_held_file_never_costs_the_other_sign_ins(store, monkeypatch):
+    store.add(_YOUTUBE)
+    with monkeypatch.context() as patch:
+        _held(patch, "Path.read_bytes")
+        with pytest.raises(PermissionError):
+            store.add(_line(".instagram.com", "sessionid"))
+        with pytest.raises(PermissionError):
+            store.remove("YouTube")
+    assert list(store.sites()) == ["YouTube"]
+
+
+def test_a_renewed_sign_in_that_cannot_be_saved_does_not_fail_the_work(store, monkeypatch):
+    store.add(_YOUTUBE)
+    with monkeypatch.context() as patch:
+        _held(patch, "os.replace")
+        with store.options("https://www.youtube.com/watch?v=a") as options:
+            stream = options["cookiefile"]
+            stream.seek(0)
+            stream.truncate()
+            stream.write(cookie_text.HEADER + _line(".youtube.com", "LOGIN_INFO", "made-up-value-2") + "\n")
+    assert list(store.sites()) == ["YouTube"]

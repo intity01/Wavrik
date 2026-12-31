@@ -31,6 +31,7 @@ class PanelControl(PanelTools, QObject):
         self.panel, self.actions, self._keys = panel, actions, keys
         self.view, self.item, self.tool, self._before = "", None, "", ""
         self.widget, self.items, self._history = None, [], services[1]
+        self._saving = {}
         self.views = PanelViews(self, services)
         self.player = Player(self)
         self.player.changed.connect(self._show_playing)
@@ -113,9 +114,12 @@ class PanelControl(PanelTools, QObject):
             self.items.remove(item)
             if len(self.items) < 2:
                 self.clear_many()
+            elif self.view in {"many", "tool"}:
+                self._show("many")
+        if item is self.item or self.player.holds(item.path):  # The end of a sample puts its file back.
+            self.player.load(None)
         if item is not self.item:
             return
-        self.player.load(None)
         self.item, self._before = None, ""
         if self.view in {"file", "tool", "tags"} and not self.items:
             self._show("")

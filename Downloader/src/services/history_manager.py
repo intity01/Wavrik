@@ -42,7 +42,11 @@ class HistoryManager:
     def _save(self) -> None:
         if self._store.unreadable and not self._merge_unreadable_file():
             return
-        self._store.write({"schemaVersion": self.SCHEMA_VERSION, "entries": self.history})
+        try:
+            self._store.write({"schemaVersion": self.SCHEMA_VERSION, "entries": self.history})
+        except OSError as exc:  # A full or locked disk must not stop the job; the next save writes everything.
+            if self.logger:
+                self.logger.warning(f"History could not be saved yet: {type(exc).__name__}")
 
     def _merge_unreadable_file(self) -> bool:
         """Retry a file that could not be read at start-up; never overwrite it while it is unreadable."""
@@ -70,7 +74,8 @@ class HistoryManager:
             self._save()
         return entry
 
-    def updateAnalysis(self, file_path: str | Path, analysis: dict[str, Any]) -> None:
+    def updateAnalysis(self, file_path: str | Path, analysis: dict[str, Any], add: bool = True) -> None:
+        """With `add` a file without a record gets one."""
         if not file_path or not isinstance(analysis, dict):
             return
         compact = {k: analysis[k] for k in _ANALYSIS_KEYS if k in analysis}
@@ -81,7 +86,7 @@ class HistoryManager:
             matches = [e for e in self.history if same_file(e, target_norm)]
             for e in matches:
                 e["analysis"] = compact
-            if not matches:
+            if not matches and add:
                 self.history.insert(0, local_audio_entry(file_path, compact))
                 self.history = self.history[:1000]
             self._save()

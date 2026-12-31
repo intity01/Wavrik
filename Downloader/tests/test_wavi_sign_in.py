@@ -100,3 +100,18 @@ def test_firefox_sign_ins_are_read_from_a_profile(tmp_path):
     text = from_firefox(str(tmp_path))
     assert list(cookie_text.rows_by_site(text)) == ["YouTube"]
     assert "mybank" not in text
+
+
+def test_the_old_cookie_file_is_tried_again_when_it_could_not_be_read(qtbot, make, tmp_path):  # noqa: F811
+    window = make(cookieFile=str(tmp_path / "away.txt"))
+    qtbot.waitUntil(lambda: not window.sign_in.busy, timeout=5000)
+    assert window.config.get("cookieFile") != ""
+
+
+def test_a_newer_sign_in_ends_the_wait_for_the_old_file(qtbot, make, monkeypatch, tmp_path):  # noqa: F811
+    window = make(cookieFile=str(tmp_path / "away.txt"))
+    qtbot.waitUntil(lambda: not window.sign_in.busy, timeout=5000)
+    _choose(monkeypatch, _export(tmp_path))
+    window.sign_in.from_file()
+    qtbot.waitUntil(lambda: not window.sign_in.busy, timeout=5000)
+    assert window.config.get("cookieFile") == ""

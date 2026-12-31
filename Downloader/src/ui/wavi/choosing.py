@@ -27,13 +27,13 @@ class Choosing(QObject):
         self._window.toast.say(t("many.started", n=len(rows)) if len(rows) > 1 else t("tool.started"))
 
     def choose(self, item: FileItem, how: str) -> None:
-        if item.state != "ok":
+        if item.state != "ok" or item.gone:
             return  # Only finished files can be worked on.
         now = self._window.control.marked()
         shown = self._model.shown
         if how == "range" and self._anchor in shown and item in shown:
             first, last = sorted((shown.index(self._anchor), shown.index(item)))
-            self._apply([one for one in shown[first:last + 1] if one.state == "ok"])
+            self._apply([one for one in shown[first:last + 1] if one.state == "ok" and not one.gone])
             return
         self._anchor = item
         self._apply([one for one in now if one is not item] if item in now else [*now, item])

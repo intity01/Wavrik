@@ -13,6 +13,8 @@ _PROBLEMS = (
     ("denied access", "denied"), ("website changed", "changed"), ("check for updates", "changed"),
     ("format is unavailable", "format"), ("disk space", "disk"), ("download folder", "folder"),
     ("save location", "folder"), ("ffmpeg", "ffmpeg"), ("interrupted", "offline"), ("stopped responding", "offline"),
+    ("to your country", "region"), ("not started yet", "later"), ("could not be reached", "reach"),
+    ("no longer available", "gone"), ("another program", "in.use"),
     ("could not read this url", "read"),
 )
 

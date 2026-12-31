@@ -4,30 +4,32 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
-from pathlib import Path
 
-from .yt_format import template
+_PICTURE_TYPES = frozenset({"jpg", "png", "webp"})
 
 
-def apply_thumbnail_options(options: dict, output_dir: Path, settings) -> None:
+def apply_thumbnail_options(options: dict, settings) -> None:
+    """The picture is saved next to the clip, under the same name."""
     if not settings.download_thumbnail:
         return
-    thumbnail_dir = output_dir / "thumbnails"
-    thumbnail_dir.mkdir(parents=True, exist_ok=True)
     options["writethumbnail"] = True
-    options["convertthumbnails"] = settings.thumbnail_format
-    options["thumbnail_template"] = str(thumbnail_dir / (template(settings.rename_pattern) + ".%(ext)s"))
+    if settings.thumbnail_format in _PICTURE_TYPES:
+        convert = {"key": "FFmpegThumbnailsConvertor", "format": settings.thumbnail_format, "when": "before_dl"}
+        options.setdefault("postprocessors", []).append(convert)
 
 
 def apply_rate_limit_protection(options: dict, settings) -> None:
-    """Pace requests only. YouTube clients stay on yt-dlp defaults, which upstream keeps working."""
+    """Pause only when many downloads from one site follow each other. YouTube clients stay on yt-dlp defaults, which upstream keeps working."""
     if not settings.rate_limit_protection:
         return
+    if settings.spread_out:
+        options.update({
+            "sleep_interval": settings.sleep_interval,
+            "max_sleep_interval": settings.max_sleep_interval,
+            "sleep_interval_subtitles": settings.sleep_interval,
+            "sleep_interval_requests": settings.sleep_interval,
+        })
     options.update({
-        "sleep_interval": settings.sleep_interval,
-        "max_sleep_interval": settings.max_sleep_interval,
-        "sleep_interval_subtitles": settings.sleep_interval,
-        "sleep_interval_requests": settings.sleep_interval,
         "nocheckcertificate": False,
         "prefer_insecure": False,
         "geo_bypass": True,

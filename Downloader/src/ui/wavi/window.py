@@ -25,6 +25,7 @@ from .link_view import LinkView
 from .list_control import ListControl
 from .list_model import FileModel
 from .message_line import MessageLine
+from .missing import Missing
 from .panel_control import PanelControl
 from .preview_card import PreviewCard
 from .runner import Runner
@@ -61,6 +62,7 @@ class WaviWindow(QWidget):
         memory.restore(self)
         self.inspector.warm_up()
         self.versions.start()
+        self.missing.look()
 
     def _build_services(self, deps) -> None:
         self.thumbs = Thumbs(self.config.appDataDir / "thumbs", self)
@@ -70,6 +72,7 @@ class WaviWindow(QWidget):
         self.reader = KeyReader(deps.history, self)
         self.versions = Versions(deps, self)
         self.model = FileModel(self)
+        self.missing = Missing(self.model, self)
         self.flow = LinkFlow(self.inspector, self.model.find_link, self)
 
     def _build_layout(self) -> None:
@@ -140,6 +143,6 @@ class WaviWindow(QWidget):
             return
         self._clean = True
         memory.save(self)
-        for part in (self.control, self.downloads, self.tools, self.reader, self.inspector, self.thumbs, self.versions):
+        for part in (self.control, self.downloads, self.tools, self.reader, self.inspector, self.thumbs, self.versions, self.missing):
             part.cleanup()
         self._tray.stop()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 from PyQt6.QtCore import QObject
@@ -20,6 +21,8 @@ class Job(QObject):
     def __init__(self, owner, item: FileItem, folder: Path):
         super().__init__(owner)
         self._owner, self.item, self._error = owner, item, ""
+        self.key = (item.url, item.preset)
+        self.replaced = False  # True once the row has a newer try, which the row then follows.
         signals = WorkerSignals(self)
         signals.progress.connect(self._progress)
         signals.status.connect(self._status)
@@ -31,11 +34,12 @@ class Job(QObject):
         ))
 
     def _progress(self, _url: str, percent: float, _speed: str, eta: str) -> None:
-        self.item.percent, self.item.seconds_left = percent, _seconds(eta)
-        self._owner.changed.emit(self.item)
+        if not self.replaced:
+            self.item.percent, self.item.seconds_left = percent, _seconds(eta)
+            self._owner.changed.emit(self.item)
 
     def _status(self, _url: str, state: str, _message: str) -> None:
-        if state in {"downloading", "processing"} and self.item.busy:
+        if state in {"downloading", "processing"} and self.item.busy and not self.replaced:
             self.item.state, self.item.converting = "load", state == "processing"
             self._owner.changed.emit(self.item)
 
@@ -44,6 +48,18 @@ class Job(QObject):
 
     def _finished(self, _url: str, result) -> None:
         self._owner.settle(self, result, result.error or self._error)
+
+
+def save_folder(config, item: FileItem) -> Path | None:
+    """The folder this row saves to, or None when nothing can be written there."""
+    try:
+        folder = Path(config.getDownloadPath(getPreset(item.preset).media_type))
+        probe = folder / f".write_test_{time.monotonic_ns()}"
+        probe.touch()
+        probe.unlink()
+    except OSError:
+        return None
+    return folder
 
 
 def _seconds(eta: str) -> int:

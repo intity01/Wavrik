@@ -41,6 +41,7 @@ class YtDownloadSettings:
     sleep_interval: int = 1
     max_sleep_interval: int = 10
     rate_limit_protection: bool = True
+    spread_out: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "rename_pattern", sanitize_rename_pattern(self.rename_pattern))
@@ -71,9 +72,9 @@ def buildOptions(
     output_dir.mkdir(parents=True, exist_ok=True)
     options = _base_options(output_dir, preset, progress_hook, settings, postprocessor_hook)
     apply_rate_limit_protection(options, settings)
-    apply_thumbnail_options(options, output_dir, settings)
     _apply_runtime_options(options, settings)
     apply_preset_options(options, preset)
+    apply_thumbnail_options(options, settings)
     return options
 
 
@@ -104,7 +105,7 @@ def _base_options(
     options = {
         "format": format_selector(preset),
         "outtmpl": str(output_dir / (template(safe_pattern) + ".%(clip_key)s.%(ext)s")),
-        "progress_hooks": [hook], "quiet": True, "no_warnings": True,
+        "progress_hooks": [hook], "quiet": True, "noprogress": True, "no_warnings": True,
         "continuedl": True, "noplaylist": True, "windowsfilenames": True,
         "socket_timeout": settings.socket_timeout, "retries": settings.retry_count,
         "fragment_retries": settings.retry_count, "extractor_retries": settings.retry_count,

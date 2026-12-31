@@ -32,16 +32,22 @@ class ValueMenu(QPushButton):
         self.setIconSize(QSize(18, 10))
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAccessibleName(f"{name} {self.text()}")
-        self._values, self._current = values, current
+        self._name, self._values, self._current = name, values, current
         self.clicked.connect(self._open)
 
     def _open(self) -> None:
         menu = QMenu(self)
         for value, text in self._values:
             action = QAction(text, menu, checkable=True, checked=value == self._current)
-            action.triggered.connect(lambda _checked=False, v=value: self.picked.emit(v))
+            action.triggered.connect(lambda _checked=False, v=value: self._pick(v))
             menu.addAction(action)
         menu.exec(self.mapToGlobal(self.rect().bottomLeft()))
+
+    def _pick(self, value: object) -> None:
+        self._current = value
+        self.setText(next(text for one, text in self._values if one == value))
+        self.setAccessibleName(f"{self._name} {self.text()}")
+        self.picked.emit(value)
 
 
 class OptionRow(QWidget):

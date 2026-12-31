@@ -38,7 +38,7 @@ class KeyReader(QObject):
         if found:
             item.key, item.bpm = short_key(str(result["key"])), float(result.get("bpm") or 0)
             item.duration = item.duration or float(result.get("duration_sec") or 0)
-            self._history.updateAnalysis(path, result)
+            self._history.updateAnalysis(path, result, add=False)  # It may have left the list meanwhile.
         self.done.emit(item, found)
 
     def reading(self, item: FileItem) -> bool:

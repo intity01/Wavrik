@@ -14,7 +14,7 @@ from .clip_names import clip_title
 from .cobalt_client import CobaltClient
 from .cobalt_downloader import CobaltDownloader
 from .cobalt_security import cobalt_ready
-from .download_files import map_entries, metadata, resolve_output, resolve_thumbnail
+from .download_files import map_entries, metadata, resolve_output
 from .download_support import DownloadCancelled
 from .models import DownloadPreset, DownloadResult, JobState
 from .native_downloader import NativeDownloader, native_kind
@@ -139,9 +139,6 @@ class MediaDownloader:
 
     def _resolve_output(self, folder, info, preset, started):
         return resolve_output(folder, info, preset, started)
-
-    def _resolve_thumbnail(self, folder, started):
-        return resolve_thumbnail(folder, started)
 
     def _native_kind(self, url: str):
         return native_kind(url)
