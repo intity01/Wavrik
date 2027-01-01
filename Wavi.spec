@@ -1,12 +1,35 @@
 # Run on Windows with: pyinstaller --noconfirm Wavi.spec
+import re
 import shutil
 import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.win32.versioninfo import (
+    FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo,
+)
 
 root = Path(SPECPATH)
 downloader = root / "Downloader"
+version = re.search(r'VERSION = "(\d+\.\d+\.\d+)"', (downloader / "src/core/config.py").read_text("utf-8")).group(1)
+numbers = (*map(int, version.split(".")), 0)
+# Shown under Properties > Details in Windows. A program without it looks suspicious to some antivirus tools.
+version_info = VSVersionInfo(
+    ffi=FixedFileInfo(filevers=numbers, prodvers=numbers),
+    kids=[
+        StringFileInfo([StringTable("040904B0", [
+            StringStruct("CompanyName", "Wavrik contributors"),
+            StringStruct("FileDescription", "Wavi"),
+            StringStruct("FileVersion", version),
+            StringStruct("InternalName", "Wavi"),
+            StringStruct("LegalCopyright", "Wavrik contributors. GNU GPL v3."),
+            StringStruct("OriginalFilename", "Wavi.exe"),
+            StringStruct("ProductName", "Wavi"),
+            StringStruct("ProductVersion", version),
+        ])]),
+        VarFileInfo([VarStruct("Translation", [0x0409, 1200])]),
+    ],
+)
 deno_candidates = [
     Path(sys.executable).resolve().with_name("deno.exe"),
     Path(sys.executable).resolve().parent / "Scripts" / "deno.exe",
@@ -51,6 +74,7 @@ exe = EXE(
     exclude_binaries=True,
     name="Wavi",
     icon=str(downloader / "src" / "core" / "app.ico"),
+    version=version_info,
     console=False,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="Wavi")
