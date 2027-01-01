@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.6.3] - 2027-01-01
+
 ### Changed
 - `Wavi.exe` มีชื่อแอป ผู้พัฒนา และเวอร์ชันในหน้า Properties ของ Windows แล้ว
 
