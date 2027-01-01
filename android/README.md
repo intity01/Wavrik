@@ -15,6 +15,9 @@ Build and test (JDK 17, Android SDK 37.2, Gradle 9.9.4):
 
 The screen tests save a picture of every screen in `app/build/screens`.
 
+GitHub runs the same command on every change to this folder (`.github/workflows/android.yml`). When it fails, the reports
+and the screen pictures are attached to the run for seven days.
+
 Before a public release: sign with a key of its own (the trial build uses the computer's test key), and check phones
 that use 16 KB memory pages, because five WebP libraries inside the FFmpeg package are built for 4 KB only.
 
