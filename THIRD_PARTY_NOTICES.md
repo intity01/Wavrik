@@ -39,3 +39,9 @@ The `packaging` library is used for semver version comparison and update validat
 2. Include this notice and all required third-party license texts in the release package.
 3. Record the exact FFmpeg source, build configuration, checksum, and source-offer method.
 4. Include the license texts required by yt-dlp-ejs, Deno, Requests, NumPy, and Packaging in the release package.
+
+## Android app (`android/`)
+
+- `youtubedl-android` 0.18.1 (library and ffmpeg) is GPL-3.0: https://github.com/yausername/youtubedl-android. It carries Python, FFmpeg with Rubber Band and LAME, and QuickJS for Android.
+- `yt-dlp` is downloaded at build time at a pinned version, and the build stops when its SHA-256 does not match.
+- AndroidX, Jetpack Compose, Media3 and Kotlin are Apache-2.0.
